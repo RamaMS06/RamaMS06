@@ -1,0 +1,56 @@
+name: Refresh profile
+
+on:
+  schedule:
+    - cron: "0 18 * * *" # 01:00 in Bandung (UTC+7)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/profile.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-profile
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install font tools
+        run: pip install "fonttools==4.69.1" "uharfbuzz==0.57.0"
+
+      - name: Fetch Mona Sans (SIL OFL 1.1)
+        run: |
+          mkdir -p .fonts
+          for w in SemiBold Regular; do
+            curl -sSfL -o ".fonts/MonaSans-$w.ttf" \
+              "https://raw.githubusercontent.com/github/mona-sans/v2.0.27/fonts/static/ttf/MonaSans-$w.ttf"
+          done
+
+      - name: Build images and live sections
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/build_profile.py --fonts .fonts
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets README.md
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+          else
+            git commit -m "Refresh profile data"
+            git push
+          fi
