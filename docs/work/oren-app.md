@@ -5,7 +5,7 @@ A member-facing finance app at Kopnuspos for savings, loans, payments and everyd
 | | |
 |---|---|
 | Role | Mobile Engineer |
-| When | 2021 – 2024 |
+| When | 2020 – 2024 |
 | Company | Kopnuspos |
 | Stack | Flutter, Dart, GetX, Riverpod, Clean Architecture, Firebase App Distribution, Payment APIs |
 

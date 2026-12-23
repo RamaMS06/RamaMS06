@@ -106,7 +106,7 @@ EXPERIENCE = [
     ("Apr 2024 – Dec 2025", "Senior UI Engineer", "BUMA",
      "Tooling that turns designers' UI components into reusable Flutter and Vue code, with modular design-system docs.",
      ["Skillset Plugin SDLC"]),
-    ("Feb 2021 – Apr 2024", "Mobile Engineer", "Kopnuspos",
+    ("Feb 2020 – Apr 2024", "Mobile Engineer", "Kopnuspos",
      "Rebuilt the app from scratch in Flutter with a clean architecture, alongside native Android (Kotlin) and iOS (Swift).",
      ["Oren App"]),
 ]

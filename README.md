@@ -89,7 +89,7 @@ A take-home assessment: a Google-Docs-style editor with sharing roles and Markdo
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/experience-dark.svg">
-  <img src="assets/experience-light.svg" width="100%" alt="Experience: UI Engineer and AI Engineer at BUMA since December 2025, Senior UI Engineer at BUMA from April 2024, Mobile Engineer at Kopnuspos from February 2021 to April 2024.">
+  <img src="assets/experience-light.svg" width="100%" alt="Experience: UI Engineer and AI Engineer at BUMA since December 2025, Senior UI Engineer at BUMA from April 2024, Mobile Engineer at Kopnuspos from February 2020 to April 2024.">
 </picture>
 </p>
 
