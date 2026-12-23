@@ -8,7 +8,7 @@
 I build mobile apps with Flutter, Kotlin and Swift, the design systems that keep them consistent, and lately AI agents and tools that speed up how apps get made.
 
 <p>
-<a href="https://ramams.netlify.app/cv.pdf"><img src="assets/social/download-cv.svg" height="32" alt="Download CV"></a>
+<a href="assets/cv/CV-Rama-AI-Engineer.pdf"><img src="assets/social/download-cv.svg" height="32" alt="Download CV"></a>
 <a href="https://ramams.netlify.app/"><img src="assets/social/portfolio.svg" height="32" alt="Portfolio"></a>
 <a href="https://linkedin.com/in/rama-muhammad-sugiyanto-411899195"><img src="assets/social/linkedin.svg" height="32" alt="LinkedIn"></a>
 <a href="https://medium.com/@ramamuhammads08"><img src="assets/social/medium.svg" height="32" alt="Medium"></a>
@@ -113,7 +113,7 @@ A take-home assessment: a Google-Docs-style editor with sharing roles and Markdo
 I'm open to Senior Mobile and AI Engineer roles, remote or in Bandung (UTC+7). Email is the fastest way to reach me.
 
 <p>
-<a href="https://ramams.netlify.app/cv.pdf"><img src="assets/social/download-cv.svg" height="32" alt="Download CV"></a>
+<a href="assets/cv/CV-Rama-AI-Engineer.pdf"><img src="assets/social/download-cv.svg" height="32" alt="Download CV"></a>
 <a href="mailto:ramamuhammads08@gmail.com"><img src="assets/social/email.svg" height="32" alt="Email"></a>
 <a href="https://linkedin.com/in/rama-muhammad-sugiyanto-411899195"><img src="assets/social/linkedin.svg" height="32" alt="LinkedIn"></a>
 </p>

@@ -133,7 +133,7 @@ SOCIALS = [
     ("Instagram", "https://instagram.com/ramams09", "instagram"),
     ("Email", "mailto:ramamuhammads08@gmail.com", "mail"),
 ]
-CV_URL = "https://ramams.netlify.app/cv.pdf"  # the Download CV button links here
+CV_URL = "assets/cv/CV-Rama-AI-Engineer.pdf"  # the Download CV button links here (file in this repo)
 
 # Flutter packages on pub.dev, one badge each under its phone in the showcase
 PUB_PACKAGES = ["ra_tooltip", "ra_segmented_switch"]
