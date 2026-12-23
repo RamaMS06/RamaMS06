@@ -300,8 +300,12 @@ def walkthrough(fonts, url, steps, title) -> str:
 '''
 
 
-def join_takes(folder: Path, out_webp: Path, width: int, quality: int):
-    """Crossfade the takes into one loop; returns [(label, start s)], total s."""
+def join_takes(folder: Path, out_webp: Path, width: int, quality: int, captions, font_dir: Path):
+    """Crossfade the takes into one loop with the caption bar drawn into every frame.
+
+    The captions used to be SVG text timed with CSS, but a browser pauses an animated
+    image while it is scrolled out of view and keeps CSS time running, so the two drifted
+    apart. Drawn into the frames, they cannot. Returns the scene count and loop length."""
     takes = json.loads((folder / "timeline.json").read_text())
     inputs, filters, scenes = [], [], []
     offset, prev = 0.0, "[0:v]"
@@ -315,55 +319,76 @@ def join_takes(folder: Path, out_webp: Path, width: int, quality: int):
             prev = f"[v{k}]"
         offset = start + t["duration"]
     total = round(offset * REC_FPS) / REC_FPS
-    filters.append(f"{prev}fps={REC_FPS},scale={width}:-2:flags=lanczos,trim=duration={total}[out]")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(filters),
-                    "-map", "[out]", "-c:v", "libwebp_anim", "-lossless", "0", "-q:v", str(quality),
-                    "-compression_level", "6", "-loop", "0", str(out_webp)], check=True)
+    vh = round(width * WH / WW / 2) * 2
+    filters.append(f"{prev}fps={REC_FPS},scale={width}:{vh}:flags=lanczos,trim=duration={total},format=rgb24[out]")
+    k = width / WW
+    fh = round(FOOT * k)
+    n, fade = len(scenes), 0.25
+    bounds = [(s, scenes[i + 1][1] if i + 1 < n else total) for i, (_, s) in enumerate(scenes)]
+
+    # One caption image per scene (the progress line is drawn per frame on top)
+    from PIL import ImageDraw, ImageFont
+    semi = lambda px: ImageFont.truetype(str(font_dir / "MonaSans-SemiBold.ttf"), round(px * k))
+    reg = lambda px: ImageFont.truetype(str(font_dir / "MonaSans-Regular.ttf"), round(px * k))
+    hx = (16 + reg(12).getlength(f"{n}/{n}") / k + 12) * k
+    cards = []
+    for i, (label, _) in enumerate(scenes):
+        head, sub = captions[label]
+        im = Image.new("RGB", (width, fh), BODY)
+        d = ImageDraw.Draw(im)
+        d.text((16 * k, 44 * k), f"{i + 1}/{n}", font=reg(12), fill=MUTED, anchor="ls")
+        d.text((hx, 44 * k), head, font=semi(14), fill=FG, anchor="ls")
+        d.text((hx, 63 * k), sub, font=reg(12), fill=MUTED, anchor="ls")
+        cards.append(np.asarray(im, dtype=np.float32))
+    gap = 6.0
+    seg_w = (WW - 32 - gap * (n - 1)) / n
+    line_rgb, fg_rgb = (np.array(Image.new("RGB", (1, 1), c)).reshape(3) for c in (LINE, FG))
+
+    def footer(t: float) -> np.ndarray:
+        i = max(j for j, (a, _) in enumerate(bounds) if t >= a - 1e-6)
+        a, b = bounds[i]
+        img = cards[i]
+        if t > b - fade:                       # crossfade into the next caption (or the first, at the loop)
+            w = (t - (b - fade)) / fade
+            img = img * (1 - w) + cards[(i + 1) % n] * w
+        img = img.astype(np.uint8).copy()
+        y0, y1 = round(14 * k), round(17 * k)
+        for j, (sa, sb) in enumerate(bounds):
+            x = round((16 + j * (seg_w + gap)) * k)
+            w = round(seg_w * k)
+            img[y0:y1, x:x + w] = line_rgb
+            done = 1.0 if t >= sb else max(0.0, (t - sa) / (sb - sa))
+            if done > 0:
+                img[y0:y1, x:x + round(w * done)] = fg_rgb
+        img[0:max(1, round(k))] = (img[0:max(1, round(k))] * 0.4).astype(np.uint8)   # hairline under the video
+        return img
+
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", *inputs, "-filter_complex", ";".join(filters),
+                            "-map", "[out]", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                            "-s", f"{width}x{vh + fh}", "-r", str(REC_FPS), "-i", "-",
+                            "-c:v", "libwebp_anim", "-lossless", "0", "-q:v", str(quality),
+                            "-compression_level", "6", "-loop", "0", str(out_webp)], stdin=subprocess.PIPE)
+    size, f = width * vh * 3, 0
+    while (buf := dec.stdout.read(size)) and len(buf) == size:
+        frame = np.frombuffer(buf, np.uint8).reshape(vh, width, 3)
+        enc.stdin.write(np.vstack([frame, footer(f / REC_FPS)]).tobytes())
+        f += 1
+    enc.stdin.close()
+    if dec.wait() or enc.wait():
+        raise SystemExit("ffmpeg failed while building " + out_webp.name)
     return scenes, total
 
 
-def app_recording(fonts, webp: bytes, scenes, total, stack, title,
-                  captions=HAPPYCLIP_SCENES, url=None, lock=True) -> str:
-    """A recording in a window, a caption bar timed to the recorded scenes, and the stack
-    it is built with underneath. A desktop app draws its own title bar; a website (url
-    given) gets a browser bar with that address."""
+def app_recording(fonts, webp: bytes, stack, title, url=None, lock=True) -> str:
+    """A recording (with its caption bar drawn in, see join_takes) in a window, and the
+    stack it is built with underneath. A desktop app draws its own title bar; a website
+    (url given) gets a browser bar with that address."""
     semi, reg = fonts["semibold"], fonts["regular"]
     x0, y0 = WPAD, WPAD * 0.6
     bar = BAR if url else 0.0
     sy = y0 + bar
-    fy = sy + WH
     body_h = bar + WH + FOOT
-    n, fade = len(scenes), 0.25
-    bounds = [(s, scenes[i + 1][1] if i + 1 < n else total) for i, (_, s) in enumerate(scenes)]
-    pc = lambda sec: max(0.0, min(100.0, sec / total * 100))
-
-    css = [f".cap {{ opacity: 0; animation-duration: {total}s; animation-timing-function: linear;"
-           " animation-iteration-count: infinite; }", ".cap.first { opacity: 1; }"]
-    gap = 6.0
-    seg_w = (WW - 32 - gap * (n - 1)) / n
-    segs, caps = [], []
-    for i, ((label, _), (a, b)) in enumerate(zip(scenes, bounds)):
-        head, sub = captions[label]
-        if i == 0:   # visible from the start, fades out at its end, back in at the loop
-            kf = f"0%, {pc(b - fade):.3f}% {{ opacity: 1; }} {pc(b):.3f}%, {pc(total - fade):.3f}% {{ opacity: 0; }} 100% {{ opacity: 1; }}"
-        else:
-            kf = (f"0%, {pc(a - fade):.3f}% {{ opacity: 0; }} {pc(a):.3f}%, {pc(b - fade):.3f}% {{ opacity: 1; }}"
-                  f" {pc(b):.3f}%, 100% {{ opacity: 0; }}") if i < n - 1 else \
-                 (f"0%, {pc(a - fade):.3f}% {{ opacity: 0; }} {pc(a):.3f}%, {pc(total - fade):.3f}% {{ opacity: 1; }} 100% {{ opacity: 0; }}")
-        css.append(f".c{i} {{ animation-name: c{i}; }} @keyframes c{i} {{ {kf} }}")
-        css.append(f".p{i} {{ transform: scaleX(0); animation: p{i} {total}s linear infinite; }}")
-        css.append(f"@keyframes p{i} {{ 0%, {pc(a):.3f}% {{ transform: scaleX(0); }}"
-                   f" {pc(b):.3f}%, 99.99% {{ transform: scaleX(1); }} 100% {{ transform: scaleX(0); }} }}")
-        px = x0 + 16 + i * (seg_w + gap)
-        segs.append(f'<rect x="{px:.2f}" y="{fy + 14:.2f}" width="{seg_w:.2f}" height="3" rx="1.5" fill="{LINE}"/>'
-                    f'<rect class="p{i}" style="transform-origin: {px:.2f}px 0" x="{px:.2f}" y="{fy + 14:.2f}" '
-                    f'width="{seg_w:.2f}" height="3" rx="1.5" fill="{FG}"/>')
-        hx = x0 + 16 + reg.width(f"{n}/{n}", 12) + 12
-        cls = f"cap c{i}" + (" first" if i == 0 else "")
-        caps.append(f'<g class="{cls}"><path fill="{MUTED}" d="{reg.path(f"{i + 1}/{n}", x0 + 16, fy + 44, 12)}"/>'
-                    f'<path fill="{FG}" d="{semi.path(head, hx, fy + 44, 14)}"/>'
-                    f'<path fill="{MUTED}" d="{reg.path(sub, hx, fy + 63, 12)}"/></g>')
-    css.append(REDUCED_MOTION)
 
     # "Built with" row of chips, centred under the window
     ch, cpad, cgap = 26.0, 11.0, 8.0
@@ -395,21 +420,15 @@ def app_recording(fonts, webp: bytes, scenes, total, stack, title,
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{vw:.0f}" height="{vh:.0f}" viewBox="0 0 {vw:.1f} {vh:.1f}" role="img" aria-labelledby="t">
   <title id="t">{escape(title)}</title>
-  <style>
-    {(chr(10) + "    ").join(css)}
-  </style>
   <defs>
     <clipPath id="win"><rect x="{x0:.2f}" y="{y0:.2f}" width="{WW:.2f}" height="{body_h:.2f}" rx="{R}"/></clipPath>
     {SHADOW}
   </defs>
   <rect x="{x0:.2f}" y="{y0:.2f}" width="{WW:.2f}" height="{body_h:.2f}" rx="{R}" fill="{BODY}" filter="url(#shadow)"/>
   <g clip-path="url(#win)">
-    <image x="{x0:.2f}" y="{sy:.2f}" width="{WW:.2f}" height="{WH:.2f}" href="data:image/webp;base64,{b64(webp)}"/>
-    <line x1="{x0}" y1="{fy:.2f}" x2="{x0 + WW}" y2="{fy:.2f}" stroke="#010409" stroke-opacity="0.6"/>
+    <image x="{x0:.2f}" y="{sy:.2f}" width="{WW:.2f}" height="{WH + FOOT:.2f}" preserveAspectRatio="none" href="data:image/webp;base64,{b64(webp)}"/>
   </g>
   {chrome}
-  {"".join(segs)}
-  {"".join(caps)}
   <rect x="{x0 + 0.5:.2f}" y="{y0 + 0.5:.2f}" width="{WW - 1:.2f}" height="{body_h - 1:.2f}" rx="{R - 0.5}" fill="none" stroke="{LINE}"/>
   {"".join(chips)}
 </svg>
@@ -457,10 +476,11 @@ def main():
     if not args.only or args.only == "happyclip-studio":
         with tempfile.TemporaryDirectory() as tmp:
             webp = Path(tmp) / "happyclip.webp"
-            scenes, total = join_takes(MEDIA / "happyclip", webp, args.width, args.quality)
+            scenes, total = join_takes(MEDIA / "happyclip", webp, args.width, args.quality,
+                                       HAPPYCLIP_SCENES, args.fonts)
             print("happyclip scenes:", [(l, round(s, 2)) for l, s in scenes], f"loop {total}s")
             save("happyclip-studio", app_recording(
-                fonts, webp.read_bytes(), scenes, total, HAPPYCLIP_STACK,
+                fonts, webp.read_bytes(), HAPPYCLIP_STACK,
                 "HappyClip Studio walkthrough: welcome, connect an agent, the episode board, an episode's "
                 "voice-over gate, new episodes, 107 animation styles and Hot-Clip. Built with Tauri, Rust, "
                 "React, TypeScript, Remotion and a Claude Code plugin."))
@@ -470,10 +490,9 @@ def main():
             continue
         with tempfile.TemporaryDirectory() as tmp:
             webp = Path(tmp) / f"{slug}.webp"
-            scenes, total = join_takes(MEDIA / folder, webp, args.width, args.quality)
+            scenes, total = join_takes(MEDIA / folder, webp, args.width, args.quality, captions, args.fonts)
             print(f"{slug} scenes:", [(l, round(s, 2)) for l, s in scenes], f"loop {total}s")
-            save(slug, app_recording(fonts, webp.read_bytes(), scenes, total, stack, title,
-                                     captions=captions, url=url, lock=lock))
+            save(slug, app_recording(fonts, webp.read_bytes(), stack, title, url=url, lock=lock))
 
     if not args.only or args.only == "ajaia-walkthrough":
         steps = [(webp_bytes(MEDIA / "ajaia" / f"{name}.webp"), head, sub)
