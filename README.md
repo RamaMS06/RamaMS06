@@ -8,7 +8,8 @@
 I build mobile apps with Flutter, Kotlin and Swift, the design systems that keep them consistent, and lately AI agents and tools that speed up how apps get made.
 
 <p>
-<a href="https://ramams.framer.website/"><img src="assets/social/portfolio.svg" height="32" alt="Portfolio"></a>
+<a href="https://ramams.netlify.app/cv.pdf"><img src="assets/social/download-cv.svg" height="32" alt="Download CV"></a>
+<a href="https://ramams.netlify.app/"><img src="assets/social/portfolio.svg" height="32" alt="Portfolio"></a>
 <a href="https://linkedin.com/in/rama-muhammad-sugiyanto-411899195"><img src="assets/social/linkedin.svg" height="32" alt="LinkedIn"></a>
 <a href="https://medium.com/@ramamuhammads08"><img src="assets/social/medium.svg" height="32" alt="Medium"></a>
 <a href="https://stackoverflow.com/users/19972539"><img src="assets/social/stack-overflow.svg" height="32" alt="Stack Overflow"></a>
@@ -20,7 +21,21 @@ I build mobile apps with Flutter, Kotlin and Swift, the design systems that keep
 
 <img src="assets/showcase/happyclip-studio.svg" width="100%" alt="HappyClip Studio, recorded from the app: the welcome screen, connecting an AI agent, the episode board, an episode's voice-over step, new episodes, 107 animation styles and Hot-Clip. Built with Tauri, Rust, React, TypeScript, Remotion and a Claude Code plugin.">
 
-**HappyClip Studio** is a desktop app for making animated shorts with an AI agent. Its Claude Code plugin runs eight gates, from the hook to the retention read, and stops at each one for approval. The app shows every episode's progress, runs the Remotion renders and hosts the agent chat. Tauri with a Rust backend, React and TypeScript.
+**HappyClip Studio** is a desktop app for making animated shorts with an AI agent. Its Claude Code plugin runs eight gates, from the hook to the retention read, and stops for my approval along the way. The app shows every episode's progress, runs the Remotion renders and hosts the agent chat. Tauri with a Rust backend, React and TypeScript.
+
+<details>
+<summary><b>How HappyClip works</b></summary>
+
+```mermaid
+flowchart LR
+  G0["G0 Hook"] --> G1["G1 Research"] --> G2["G2 Script"] --> G3["G3 Storyboard"]
+  G3 --> G4["G4 Voice-over"] --> G5["G5 Sound"] --> G6["G6 Render and QA"] --> G7["G7 Retention read"]
+  G7 -. "lessons go back into the hook rules" .-> G0
+```
+
+The agent writes each step and stops for my approval at the hook, the research and style, the script, the storyboard, and a final review of stills, voice and sound. I run the voice-over and the renders myself. About 48 hours after posting, the retention numbers become rules for the next hook.
+
+</details>
 
 Two Claude Code skills that write a script and render the finished 9:16 video, voice-over included:
 
@@ -31,23 +46,19 @@ Two Claude Code skills that write a script and render the finished 9:16 video, v
 
 Also: <a href="https://github.com/RamaMS06/easy-clip">easy-clip</a>, turns a long video into captioned vertical shorts.
 
+How I work with agents, with examples from these projects: **[How I build with AI](docs/how-i-build-with-ai.md)**.
+
 ### At work
 
 <p>
-<a href="https://github.com/RamaMS06/btech-token#gh-light-mode-only"><img src="assets/work/btech-ds-light.svg" width="410" alt="BTech-DS: multi-tenant design system, one Figma token pipeline for Vue, React and Flutter, with MCP servers for AI agents"></a>
-<a href="https://github.com/RamaMS06/btech-token#gh-dark-mode-only"><img src="assets/work/btech-ds-dark.svg" width="410" alt="BTech-DS: multi-tenant design system, one Figma token pipeline for Vue, React and Flutter, with MCP servers for AI agents"></a>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/work/buma-ui-dark.svg">
-  <img src="assets/work/buma-ui-light.svg" width="410" alt="BUMA-UI Design System: 51 token-based Flutter components mapped to Figma Code Connect">
-</picture>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/work/skillset-plugin-sdlc-dark.svg">
-  <img src="assets/work/skillset-plugin-sdlc-light.svg" width="410" alt="Skillset Plugin SDLC: a Claude Code plugin that takes a Figma screen to verified Vue and Flutter code">
-</picture>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/work/oren-app-dark.svg">
-  <img src="assets/work/oren-app-light.svg" width="410" alt="Oren App: finance app for savings, loans and payments, rebuilt in Flutter">
-</picture>
+<a href="docs/work/btech-ds.md#gh-light-mode-only"><img src="assets/work/btech-ds-light.svg" width="410" alt="BTech-DS: multi-tenant design system, one Figma token pipeline for Vue, React and Flutter, with MCP servers for AI agents"></a>
+<a href="docs/work/btech-ds.md#gh-dark-mode-only"><img src="assets/work/btech-ds-dark.svg" width="410" alt="BTech-DS: multi-tenant design system, one Figma token pipeline for Vue, React and Flutter, with MCP servers for AI agents"></a>
+<a href="docs/work/buma-ui.md#gh-light-mode-only"><img src="assets/work/buma-ui-light.svg" width="410" alt="BUMA-UI Design System: 51 token-based Flutter components mapped to Figma Code Connect"></a>
+<a href="docs/work/buma-ui.md#gh-dark-mode-only"><img src="assets/work/buma-ui-dark.svg" width="410" alt="BUMA-UI Design System: 51 token-based Flutter components mapped to Figma Code Connect"></a>
+<a href="docs/work/skillset-plugin-sdlc.md#gh-light-mode-only"><img src="assets/work/skillset-plugin-sdlc-light.svg" width="410" alt="Skillset Plugin SDLC: a Claude Code plugin that takes a Figma screen to verified Vue and Flutter code"></a>
+<a href="docs/work/skillset-plugin-sdlc.md#gh-dark-mode-only"><img src="assets/work/skillset-plugin-sdlc-dark.svg" width="410" alt="Skillset Plugin SDLC: a Claude Code plugin that takes a Figma screen to verified Vue and Flutter code"></a>
+<a href="docs/work/oren-app.md#gh-light-mode-only"><img src="assets/work/oren-app-light.svg" width="410" alt="Oren App: finance app for savings, loans and payments, rebuilt in Flutter"></a>
+<a href="docs/work/oren-app.md#gh-dark-mode-only"><img src="assets/work/oren-app-dark.svg" width="410" alt="Oren App: finance app for savings, loans and payments, rebuilt in Flutter"></a>
 </p>
 
 ### Flutter
@@ -57,6 +68,11 @@ Two packages on pub.dev:
 <p align="center">
 <a href="https://github.com/RamaMS06/ra_tooltip"><img src="assets/showcase/ra_tooltip.svg" width="270" alt="ra_tooltip running on a phone: a tooltip appears on tap and hold and stays inside the screen edges"></a>
 <a href="https://github.com/RamaMS06/ra_segmented_switch"><img src="assets/showcase/ra_segmented_switch.svg" width="270" alt="ra_segmented_switch running on a phone: a pill indicator slides between segments"></a>
+<br>
+<a href="https://pub.dev/packages/ra_tooltip#gh-light-mode-only"><img src="assets/pub/ra_tooltip-light.svg" width="270" alt="ra_tooltip on pub.dev: version, pub points and likes"></a>
+<a href="https://pub.dev/packages/ra_tooltip#gh-dark-mode-only"><img src="assets/pub/ra_tooltip-dark.svg" width="270" alt="ra_tooltip on pub.dev: version, pub points and likes"></a>
+<a href="https://pub.dev/packages/ra_segmented_switch#gh-light-mode-only"><img src="assets/pub/ra_segmented_switch-light.svg" width="270" alt="ra_segmented_switch on pub.dev: version, pub points and likes"></a>
+<a href="https://pub.dev/packages/ra_segmented_switch#gh-dark-mode-only"><img src="assets/pub/ra_segmented_switch-dark.svg" width="270" alt="ra_segmented_switch on pub.dev: version, pub points and likes"></a>
 </p>
 
 Also: <a href="https://github.com/RamaMS06/find-jobs-app">Workly</a>, a job search app with Clean Architecture and Riverpod, and <a href="https://github.com/RamaMS06/wavify">wavify</a>, wave animations for Jetpack Compose.
@@ -92,4 +108,14 @@ A take-home assessment: a Google-Docs-style editor with sharing roles and Markdo
 - [Apa yang dilakukan UI Engineer?](https://medium.com/@ramamuhammads08/apa-yang-dilakukan-ui-engineer-133574edb582) · Feb 2025
 <!-- writing:end -->
 
-<sub>The contribution graph, the "Now" line, the language bar and Writing refresh nightly through a GitHub Action in this repo.</sub>
+### Let's talk
+
+I'm open to Senior Mobile and AI Engineer roles, remote or in Bandung (UTC+7). Email is the fastest way to reach me.
+
+<p>
+<a href="https://ramams.netlify.app/cv.pdf"><img src="assets/social/download-cv.svg" height="32" alt="Download CV"></a>
+<a href="mailto:ramamuhammads08@gmail.com"><img src="assets/social/email.svg" height="32" alt="Email"></a>
+<a href="https://linkedin.com/in/rama-muhammad-sugiyanto-411899195"><img src="assets/social/linkedin.svg" height="32" alt="LinkedIn"></a>
+</p>
+
+<sub>The contribution graph, the "Now" line, the language bar, the pub.dev numbers and Writing refresh nightly through a GitHub Action in this repo.</sub>

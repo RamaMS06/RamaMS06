@@ -6,7 +6,11 @@ Outputs (light + dark for each, from GitHub's Primer tokens):
   assets/work/{slug}-{theme}.svg   one card per work project
   assets/experience-{theme}.svg    headline numbers and the timeline of roles
   assets/stack-{theme}.svg         most used languages (live) and the tech stack
-  assets/social/{name}.svg         one button per social link (same file on both themes)
+  assets/social/{name}.svg         one button per social link, icon on the left (same
+                                   file on both themes); new: download-cv.svg, the green
+                                   primary button for the CV
+  assets/pub/{package}-{theme}.svg new: version, pub points and likes of each pub.dev
+                                   package (live), shown under its phone
 and rewrites the <!-- writing:start --> ... <!-- writing:end --> block in README.md.
 The animated showcase (phones, walkthrough) is built by build_showcase.py.
 
@@ -43,6 +47,9 @@ MEDIUM_FEED = "https://medium.com/feed/@ramamuhammads08"
 # pages site (an exported site, all HTML).
 NOT_NOW = {"RamaMS06", "ramams06.github.io"}
 FALLBACK_NOW = "Building design systems and AI agents"
+# Availability line in the header: a pill, then what and where
+OPEN_TO = ("Open to work", "Senior Mobile & AI Engineer roles · Remote or Bandung · UTC+7")
+SUCCESS_MUTED = {"light": "#dafbe1", "dark": "#2ea04326"}   # Primer bgColor-success-muted
 
 # Primer functional tokens, @primer/primitives 11.10.1
 TOKENS = {
@@ -117,15 +124,19 @@ STACK = [
     ("Delivery", ["Azure Pipelines", "GitHub Actions", "Vercel"]),
 ]
 
-# label, url (all open in a new page on GitHub)
+# label, url, icon (all open in a new page on GitHub)
 SOCIALS = [
-    ("Portfolio", "https://ramams.framer.website/"),
-    ("LinkedIn", "https://linkedin.com/in/rama-muhammad-sugiyanto-411899195"),
-    ("Medium", "https://medium.com/@ramamuhammads08"),
-    ("Stack Overflow", "https://stackoverflow.com/users/19972539"),
-    ("Instagram", "https://instagram.com/ramams09"),
-    ("Email", "mailto:ramamuhammads08@gmail.com"),
+    ("Portfolio", "https://ramams.netlify.app/", "globe"),
+    ("LinkedIn", "https://linkedin.com/in/rama-muhammad-sugiyanto-411899195", "linkedin"),
+    ("Medium", "https://medium.com/@ramamuhammads08", "medium"),
+    ("Stack Overflow", "https://stackoverflow.com/users/19972539", "stackoverflow"),
+    ("Instagram", "https://instagram.com/ramams09", "instagram"),
+    ("Email", "mailto:ramamuhammads08@gmail.com", "mail"),
 ]
+CV_URL = "https://ramams.netlify.app/cv.pdf"  # the Download CV button links here
+
+# Flutter packages on pub.dev, one badge each under its phone in the showcase
+PUB_PACKAGES = ["ra_tooltip", "ra_segmented_switch"]
 
 # Octicon repo-16 (MIT, github/primer octicons)
 REPO_ICON = ("M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5"
@@ -288,9 +299,23 @@ def languages():
     return top + ([("Other", rest)] if rest >= 0.001 else [])
 
 
+def pub_stats(package):
+    """{version, points, max_points, likes} from the pub.dev API: /api/packages/<name>
+    (latest.version) and /api/packages/<name>/score (grantedPoints, maxPoints,
+    likeCount). None if either cannot be read (the last image is kept)."""
+    try:
+        info = json.loads(http_get(f"https://pub.dev/api/packages/{package}"))
+        score = json.loads(http_get(f"https://pub.dev/api/packages/{package}/score"))
+        return {"version": info["latest"]["version"], "points": int(score["grantedPoints"]),
+                "max_points": int(score["maxPoints"]), "likes": int(score["likeCount"])}
+    except Exception as exc:
+        print(f"Could not read pub.dev for {package}:", exc, file=sys.stderr)
+        return None
+
+
 # ---------------------------------------------------------------- header
 
-W, H, PAD = 840, 200, 32
+W, H, PAD = 840, 224, 32
 CELL, GAP, ROWS, COLS = 12, 3, 7, 16
 
 
@@ -333,7 +358,19 @@ def header(theme, fonts, cells, now):
     less_x = sx - 6 - reg.width("Less", 11)
     dot_y = base - 5
 
-    return svg_open(W, H, f"Rama Muhammad Sugiyanto. Mobile and AI Engineer. {status}.") + f"""  <style>
+    # availability: pill + detail, between the title block and the status line
+    pill_label, detail = OPEN_TO
+    ph, pp = 24, 10
+    pw = semi.width(pill_label, 12) + 2 * pp
+    py = 120
+    detail_x = PAD + pw + 10
+    if detail_x + reg.width(detail, 14) > gx - 24:
+        raise SystemExit("OPEN_TO detail runs into the contribution graph; shorten it")
+    open_to = (f'<rect x="{PAD}" y="{py}" width="{pw:.2f}" height="{ph}" rx="{ph / 2}" fill="{SUCCESS_MUTED[theme]}"/>'
+               f'<path fill="{t["success"]}" d="{semi.path(pill_label, PAD + pp, py + 16.5, 12)}"/>'
+               f'<path fill="{t["fg"]}" d="{reg.path(detail, detail_x, py + 17, 14)}"/>')
+
+    return svg_open(W, H, f"Rama Muhammad Sugiyanto. Mobile and AI Engineer. {pill_label}: {detail}. {status}.") + f"""  <style>
     .rise {{ animation: rise 700ms {EASE} both; }}
     .cell {{ animation: pop 420ms {EASE} both; transform-box: fill-box; transform-origin: center; }}
     .pulse {{ animation: pulse 2400ms ease-out 1200ms infinite; transform-box: fill-box; transform-origin: center; opacity: 0; }}
@@ -345,7 +382,8 @@ def header(theme, fonts, cells, now):
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="6" fill="{t["bg"]}" stroke="{t["border"]}"/>
   <path class="rise" fill="{t["fg"]}" d="{semi.path("Rama Muhammad Sugiyanto", PAD, 68, 32, tracking=-0.01)}"/>
   <path class="rise" style="animation-delay:120ms" fill="{t["muted"]}" d="{reg.path("Mobile & AI Engineer · Bandung, Indonesia", PAD, 100, 16)}"/>
-  <g class="rise" style="animation-delay:240ms">
+  <g class="rise" style="animation-delay:200ms">{open_to}</g>
+  <g class="rise" style="animation-delay:280ms">
     <circle class="pulse" cx="{PAD + 4}" cy="{dot_y}" r="4" fill="{t["success"]}"/>
     <circle cx="{PAD + 4}" cy="{dot_y}" r="4" fill="{t["success"]}"/>
     <path fill="{t["muted"]}" d="{reg.path(status, PAD + 16, base, 14)}"/>
@@ -549,20 +587,150 @@ def experience(theme, fonts):
 """
 
 
-# Octicon arrow-up-right-16 (MIT)
-ARROW = ("M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2"
-         "l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z")
+# Button icons: name -> (path data, the glyph's box in its own units: x, y, w, h).
+# Each is scaled to fit a 16px square and drawn in the label colour.
+ICONS = {
+    # Octicons globe-16, mail-16, download-16, @primer/octicons 19.44.0 (MIT,
+    # github.com/primer/octicons), from cdn.jsdelivr.net/npm/@primer/octicons/build/svg
+    "globe": ("M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM5.78 8.75a9.64 9.64 0 0 0 1.363 4.177c.255.426"
+              ".542.832.857 1.215.245-.296.551-.705.857-1.215A9.64 9.64 0 0 0 10.22 8.75Zm4.44-1.5a9.64"
+              " 9.64 0 0 0-1.363-4.177c-.307-.51-.612-.919-.857-1.215a9.927 9.927 0 0 0-.857 1.215A9.64"
+              " 9.64 0 0 0 5.78 7.25Zm-5.944 1.5H1.543a6.507 6.507 0 0 0 4.666 5.5c-.123-.181-.24-.365"
+              "-.352-.552-.715-1.192-1.437-2.874-1.581-4.948Zm-2.733-1.5h2.733c.144-2.074.866-3.756"
+              " 1.58-4.948.12-.197.237-.381.353-.552a6.507 6.507 0 0 0-4.666 5.5Zm10.181 1.5c-.144"
+              " 2.074-.866 3.756-1.58 4.948-.12.197-.237.381-.353.552a6.507 6.507 0 0 0 4.666-5.5Zm2.733"
+              "-1.5a6.507 6.507 0 0 0-4.666-5.5c.123.181.24.365.353.552.714 1.192 1.436 2.874 1.58 4.948Z",
+              (0, 0, 16, 16)),
+    "mail": ("M1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0"
+             " 0 1 0 12.25v-8.5C0 2.784.784 2 1.75 2ZM1.5 12.251c0 .138.112.25.25.25h12.5a.25.25 0 0 0"
+             " .25-.25V5.809L8.38 9.397a.75.75 0 0 1-.76 0L1.5 5.809v6.442Zm13-8.181v-.32a.25.25 0 0"
+             " 0-.25-.25H1.75a.25.25 0 0 0-.25.25v.32L8 7.88Z", (0, 0, 16, 16)),
+    "download": ("M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25"
+                 "h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"
+                 "M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25"
+                 " 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06l1.97 1.969Z",
+                 (0, 0, 16, 16)),
+    # Simple Icons medium, stackoverflow, instagram, simple-icons 16.41.0 (CC0 1.0,
+    # simpleicons.org), from cdn.jsdelivr.net/npm/simple-icons/icons
+    "medium": ("M4.21 0A4.201 4.201 0 0 0 0 4.21v15.58A4.201 4.201 0 0 0 4.21 24h15.58A4.201 4.201"
+               " 0 0 0 24 19.79v-1.093c-.137.013-.278.02-.422.02-2.577 0-4.027-2.146-4.09-4.832a7.592"
+               " 7.592 0 0 1 .022-.708c.093-1.186.475-2.241 1.105-3.022a3.885 3.885 0 0 1 1.395-1.1c"
+               ".468-.237 1.127-.367 1.664-.367h.023c.101 0 .202.004.303.01V4.211A4.201 4.201 0 0 0"
+               " 19.79 0Zm.198 5.583h4.165l3.588 8.435 3.59-8.435h3.864v.146l-.019.004c-.705.16-1.063"
+               ".397-1.063 1.254h-.003l.003 10.274c.06.676.424.885 1.063 1.03l.02.004v.145h-4.923v-.145"
+               "l.019-.005c.639-.144.994-.353 1.054-1.03V7.267l-4.745 11.15h-.261L6.15 7.569v9.445c0"
+               " .857.358 1.094 1.063 1.253l.02.004v.147H4.405v-.147l.019-.004c.705-.16 1.065-.397"
+               " 1.065-1.253V6.987c0-.857-.358-1.094-1.064-1.254l-.018-.004zm19.25 3.668c-1.086.023"
+               "-1.733 1.323-1.813 3.124H24V9.298a1.378 1.378 0 0 0-.342-.047Zm-1.862 3.632c-.1 1.756"
+               ".86 3.239 2.204 3.634v-3.634z", (0, 0, 24, 24)),
+    "stackoverflow": ("M15.725 0l-1.72 1.277 6.39 8.588 1.716-1.277L15.725 0zm-3.94 3.418l-1.369"
+                      " 1.644 8.225 6.85 1.369-1.644-8.225-6.85zm-3.15 4.465l-.905 1.94 9.702 4.517"
+                      ".904-1.94-9.701-4.517zm-1.85 4.86l-.44 2.093 10.473 2.201.44-2.092-10.473"
+                      "-2.203zM1.89 15.47V24h19.19v-8.53h-2.133v6.397H4.021v-6.396H1.89zm4.265 2.133"
+                      "v2.13h10.66v-2.13H6.154Z", (0, 0, 24, 24)),
+    "instagram": ("M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228"
+                  " 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914"
+                  "-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061"
+                  " 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365"
+                  " 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462"
+                  ".0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633"
+                  ".7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957"
+                  "-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021"
+                  "-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568"
+                  "-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197"
+                  " 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301"
+                  ".0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771"
+                  "-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228"
+                  "-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169"
+                  ".2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783"
+                  "-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079"
+                  " 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96"
+                  ".4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263"
+                  ".0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17"
+                  "-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811"
+                  "-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079"
+                  "-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44"
+                  " 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493"
+                  " 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498"
+                  "-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996"
+                  " 3.9996 0 0 1 8 12.0077", (0, 0, 24, 24)),
+    # LinkedIn was removed from Simple Icons, so this is Font Awesome Free 7.3.1
+    # brands/linkedin by Fonticons, Inc. (icons CC BY 4.0, fontawesome.com/license/free),
+    # from cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/svgs/brands
+    "linkedin": ("M416 32L31.9 32C14.3 32 0 46.5 0 64.3L0 447.7C0 465.5 14.3 480 31.9 480L416 480"
+                 "c17.6 0 32-14.5 32-32.3l0-383.4C448 46.5 433.6 32 416 32zM135.4 416l-66.4 0 0-213.8"
+                 " 66.5 0 0 213.8-.1 0zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77zM384.3"
+                 " 416l-66.4 0 0-104c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9l0 105.8-66.4"
+                 " 0 0-213.8 63.7 0 0 29.2 .9 0c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7"
+                 " 101.9l0 117.2z", (0, 32, 448, 448)),
+}
+ICON = 16                                  # icon slot in a 32px button
+# Solid square logos read heavier than outline icons at the same size, so they are
+# drawn smaller, centred in the same 16px slot.
+ICON_OPTICAL = {"linkedin": 14, "medium": 14}
+BTN_H, BTN_PAD_L, BTN_GAP, BTN_PAD_R = 32, 12, 8, 14
+# Primer dark btn-primary (button.primary.bgColor.rest / borderColor.rest / fgColor.rest)
+PRIMARY = {"bg": "#238636", "border": "#f0f6fc1a", "fg": "#ffffff"}
 
 
-def button(fonts, label):
-    """A pill in the showcase chips' style (Primer dark tokens on both themes): one
-    file and one plain link per button, so mailto: links stay clean."""
+def icon(name, x, y, fill, size=ICON):
+    """One of ICONS centred in a size x size slot at (x, y), at its optical size."""
+    d, (bx, by, bw, bh) = ICONS[name]
+    s = ICON_OPTICAL.get(name, size) / max(bw, bh)
+    ox, oy = x - bx * s + (size - bw * s) / 2, y - by * s + (size - bh * s) / 2
+    return f'<path fill="{fill}" transform="translate({ox:.2f} {oy:.2f}) scale({s:.4g})" d="{d}"/>'
+
+
+def button(fonts, label, icon_name, primary=False):
+    """A pill in the showcase chips' style (Primer dark tokens on both themes) with a
+    leading icon: one file and one plain link per button, so mailto: links stay clean.
+    primary: Primer's green primary button, for the one main action."""
     t = TOKENS["dark"]
+    bg, border, fg = ((PRIMARY["bg"], PRIMARY["border"], PRIMARY["fg"]) if primary
+                      else (t["subtle"], t["border"], t["fg"]))
     semi = fonts["semibold"]
-    bw, bh = 14 + semi.width(label, 13) + 8 + 16 + 10, 32
-    return svg_open(round(bw), bh, label) + f"""  <rect x="0.5" y="0.5" width="{bw - 1:.2f}" height="{bh - 1}" rx="{(bh - 1) / 2}" fill="{t["subtle"]}" stroke="{t["border"]}"/>
-  <path fill="{t["fg"]}" d="{semi.path(label, 14, 20.5, 13)}"/>
-  <path fill="{t["muted"]}" transform="translate({bw - 26:.2f} 8)" d="{ARROW}"/>
+    text_x = BTN_PAD_L + ICON + BTN_GAP
+    bw = round(text_x + semi.width(label, 13) + BTN_PAD_R)
+    return svg_open(bw, BTN_H, label) + f"""  <rect x="0.5" y="0.5" width="{bw - 1}" height="{BTN_H - 1}" rx="{(BTN_H - 1) / 2}" fill="{bg}" stroke="{border}"/>
+  {icon(icon_name, BTN_PAD_L, (BTN_H - ICON) / 2, fg)}
+  <path fill="{fg}" d="{semi.path(label, text_x, 20.5, 13)}"/>
+</svg>
+"""
+
+
+# ---------------------------------------------------------------- pub.dev
+
+PUB_W, PUB_H = 270, 56
+
+
+def pub_badge(theme, fonts, package, stats):
+    """Version, pub points and likes in three columns, quiet enough to sit under a phone."""
+    t = TOKENS[theme]
+    semi, reg = fonts["semibold"], fonts["regular"]
+    likes = stats["likes"]
+    cols = [([(stats["version"], t["fg"])], "version"),
+            ([(str(stats["points"]), t["fg"]), (f"/{stats['max_points']}", t["muted"])], "pub points"),
+            ([(str(likes), t["fg"])], "like" if likes == 1 else "likes")]
+    col = PUB_W / len(cols)
+    out = []
+    for i, (parts, label) in enumerate(cols):
+        cx = i * col + col / 2
+        x = cx - sum(semi.width(s, 14) for s, _ in parts) / 2
+        for s, color in parts:
+            out.append(f'<path fill="{color}" d="{semi.path(s, x, 25, 14)}"/>')
+            x += semi.width(s, 14)
+        out.append(f'<path fill="{t["muted"]}" d="{reg.path(label, cx - reg.width(label, 11) / 2, 42, 11)}"/>')
+        if i:
+            out.append(f'<line x1="{i * col:.2f}" y1="12" x2="{i * col:.2f}" y2="{PUB_H - 12}" stroke="{t["border"]}"/>')
+    title = (f"{package} on pub.dev: version {stats['version']}, {stats['points']} of "
+             f"{stats['max_points']} pub points, {likes} {'like' if likes == 1 else 'likes'}.")
+    return svg_open(PUB_W, PUB_H, title) + f"""  <style>
+    .rise {{ animation: rise 600ms {EASE} both; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(6px); }} }}
+    {REDUCED_MOTION}
+  </style>
+  <rect x="0.5" y="0.5" width="{PUB_W - 1}" height="{PUB_H - 1}" rx="6" fill="{t["bg"]}" stroke="{t["border"]}"/>
+  <g class="rise">{"".join(out)}</g>
 </svg>
 """
 
@@ -608,12 +776,18 @@ def main():
                   card(theme, fonts, title, desc, lang, label))
         for slug, title, desc, lang, label in WORK:
             write(ROOT / f"assets/work/{slug}-{theme}.svg",
-                  card(theme, fonts, title, desc, lang, label, repo=False, linked=slug == "btech-ds"))
+                  card(theme, fonts, title, desc, lang, label, repo=False))   # each opens docs/work/<slug>.md
         write(ROOT / f"assets/experience-{theme}.svg", experience(theme, fonts))
         if langs:  # keep the last image when the API cannot be read
             write(ROOT / f"assets/stack-{theme}.svg", stack(theme, fonts, langs))
-    for label, _ in SOCIALS:
-        write(ROOT / f"assets/social/{slug_of(label)}.svg", button(fonts, label))
+    for label, _, icon_name in SOCIALS:
+        write(ROOT / f"assets/social/{slug_of(label)}.svg", button(fonts, label, icon_name))
+    write(ROOT / "assets/social/download-cv.svg", button(fonts, "Download CV", "download", primary=True))
+    for package in PUB_PACKAGES:
+        stats = pub_stats(package)
+        if stats:  # keep the last image when pub.dev cannot be read
+            for theme in TOKENS:
+                write(ROOT / f"assets/pub/{package}-{theme}.svg", pub_badge(theme, fonts, package, stats))
     update_writing(latest_post())
 
 
