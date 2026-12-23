@@ -43,10 +43,11 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parent.parent
 LOGIN = "RamaMS06"
 MEDIUM_FEED = "https://medium.com/feed/@ramamuhammads08"
-# Repos left out of "Now" and of the language bar: this profile repo, and the old
+# Repos left out of the language bar: this profile repo, and the old
 # pages site (an exported site, all HTML).
 NOT_NOW = {"RamaMS06", "ramams06.github.io"}
-FALLBACK_NOW = "Building design systems and AI agents"
+# Status line under the availability pill: general on purpose, not the last pushed repo
+STATUS = "Building mobile apps, design systems and AI agents"
 # Availability line in the header: a pill, then what and where
 OPEN_TO = ("Open to work", "Senior Mobile & AI Engineer roles · Remote or Bandung · UTC+7")
 SUCCESS_MUTED = {"light": "#dafbe1", "dark": "#2ea04326"}   # Primer bgColor-success-muted
@@ -238,21 +239,6 @@ def contributions():
     return days
 
 
-def now_repo():
-    try:
-        headers = {}
-        if os.environ.get("GITHUB_TOKEN"):
-            headers["Authorization"] = f"bearer {os.environ['GITHUB_TOKEN']}"
-        repos = json.loads(http_get(
-            f"https://api.github.com/users/{LOGIN}/repos?sort=pushed&per_page=20", headers=headers))
-        for repo in repos:
-            if not repo["fork"] and repo["name"] not in NOT_NOW:
-                return repo["name"]
-    except Exception as exc:  # the header still builds without it
-        print("Could not read repos:", exc, file=sys.stderr)
-    return None
-
-
 def latest_post():
     try:
         root = ET.fromstring(http_get(MEDIUM_FEED))
@@ -331,13 +317,13 @@ def weeks_grid(days):
     return cells
 
 
-def header(theme, fonts, cells, now):
+def header(theme, fonts, cells):
     t = TOKENS[theme]
     semi, reg = fonts["semibold"], fonts["regular"]
     grid_w = COLS * CELL + (COLS - 1) * GAP
     gx, base = W - PAD - grid_w, H - PAD - 8        # legend + status share this baseline
     gy = base - 20 - (ROWS * CELL + (ROWS - 1) * GAP)
-    status = f"Now · working on {now}" if now else FALLBACK_NOW
+    status = STATUS
 
     rects = []
     for col, row, level in cells:
@@ -768,9 +754,9 @@ def main():
     fonts = {"semibold": Face(args.fonts / "MonaSans-SemiBold.ttf"),
              "regular": Face(args.fonts / "MonaSans-Regular.ttf")}
 
-    cells, now, langs = weeks_grid(contributions()), now_repo(), languages()
+    cells, langs = weeks_grid(contributions()), languages()
     for theme in TOKENS:
-        write(ROOT / f"assets/header-{theme}.svg", header(theme, fonts, cells, now))
+        write(ROOT / f"assets/header-{theme}.svg", header(theme, fonts, cells))
         for slug, title, desc, lang, label in PROJECTS:
             write(ROOT / f"assets/cards/{slug}-{theme}.svg",
                   card(theme, fonts, title, desc, lang, label))

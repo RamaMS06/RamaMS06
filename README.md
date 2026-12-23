@@ -118,4 +118,4 @@ I'm open to Senior Mobile and AI Engineer roles, remote or in Bandung (UTC+7). E
 <a href="https://linkedin.com/in/rama-muhammad-sugiyanto-411899195"><img src="assets/social/linkedin.svg" height="32" alt="LinkedIn"></a>
 </p>
 
-<sub>The contribution graph, the "Now" line, the language bar, the pub.dev numbers and Writing refresh nightly through a GitHub Action in this repo.</sub>
+<sub>The contribution graph, the language bar, the pub.dev numbers and Writing refresh nightly through a GitHub Action in this repo.</sub>
