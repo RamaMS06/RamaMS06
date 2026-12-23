@@ -88,8 +88,8 @@
     <rect class="cell" style="animation-delay:791ms" x="706" y="107" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:803ms" x="706" y="122" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:815ms" x="706" y="137" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
-    <rect class="cell" style="animation-delay:827ms" x="706" y="152" width="12" height="12" rx="2" fill="#4ac26b" stroke="#1f23280d"/>
-    <rect class="cell" style="animation-delay:800ms" x="721" y="62" width="12" height="12" rx="2" fill="#aceebb" stroke="#1f23280d"/>
+    <rect class="cell" style="animation-delay:827ms" x="706" y="152" width="12" height="12" rx="2" fill="#2da44e" stroke="#1f23280d"/>
+    <rect class="cell" style="animation-delay:800ms" x="721" y="62" width="12" height="12" rx="2" fill="#4ac26b" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:812ms" x="721" y="77" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:824ms" x="721" y="92" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:836ms" x="721" y="107" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
@@ -114,7 +114,7 @@
     <rect class="cell" style="animation-delay:947ms" x="766" y="77" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:959ms" x="766" y="92" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:971ms" x="766" y="107" width="12" height="12" rx="2" fill="#4ac26b" stroke="#1f23280d"/>
-    <rect class="cell" style="animation-delay:983ms" x="766" y="122" width="12" height="12" rx="2" fill="#aceebb" stroke="#1f23280d"/>
+    <rect class="cell" style="animation-delay:983ms" x="766" y="122" width="12" height="12" rx="2" fill="#4ac26b" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:995ms" x="766" y="137" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:1007ms" x="766" y="152" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:980ms" x="781" y="62" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
@@ -125,7 +125,7 @@
     <rect class="cell" style="animation-delay:1040ms" x="781" y="137" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:1052ms" x="781" y="152" width="12" height="12" rx="2" fill="#aceebb" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:1025ms" x="796" y="62" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
-    <rect class="cell" style="animation-delay:1037ms" x="796" y="77" width="12" height="12" rx="2" fill="#aceebb" stroke="#1f23280d"/>
+    <rect class="cell" style="animation-delay:1037ms" x="796" y="77" width="12" height="12" rx="2" fill="#4ac26b" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:1049ms" x="796" y="92" width="12" height="12" rx="2" fill="#eff2f5" stroke="#1f23280d"/>
     <rect class="cell" style="animation-delay:1061ms" x="796" y="107" width="12" height="12" rx="2" fill="#116329" stroke="#1f23280d"/>
   </g>
