@@ -16,6 +16,25 @@ I build mobile apps with Flutter, Kotlin and Swift, the design systems that keep
 <a href="mailto:ramamuhammads08@gmail.com"><img src="assets/social/email.svg" height="32" alt="Email"></a>
 </p>
 
+### At work
+
+<p>
+<a href="https://github.com/RamaMS06/btech-token#gh-light-mode-only"><img src="assets/work/btech-ds-light.svg" width="410" alt="BTech-DS: multi-tenant design system, one Figma token pipeline for Vue, React and Flutter, with MCP servers for AI agents"></a>
+<a href="https://github.com/RamaMS06/btech-token#gh-dark-mode-only"><img src="assets/work/btech-ds-dark.svg" width="410" alt="BTech-DS: multi-tenant design system, one Figma token pipeline for Vue, React and Flutter, with MCP servers for AI agents"></a>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/work/buma-ui-dark.svg">
+  <img src="assets/work/buma-ui-light.svg" width="410" alt="BUMA-UI Design System: 51 token-based Flutter components mapped to Figma Code Connect">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/work/skillset-plugin-sdlc-dark.svg">
+  <img src="assets/work/skillset-plugin-sdlc-light.svg" width="410" alt="Skillset Plugin SDLC: a Claude Code plugin that takes a Figma screen to verified Vue and Flutter code">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/work/oren-app-dark.svg">
+  <img src="assets/work/oren-app-light.svg" width="410" alt="Oren App: finance app for savings, loans and payments, rebuilt in Flutter">
+</picture>
+</p>
+
 ### Featured · Ajaia Docs
 
 <a href="https://ajaia-app-bice.vercel.app"><img src="assets/showcase/ajaia-walkthrough.svg" width="100%" alt="Ajaia Docs walkthrough: sign in as a demo user, the documents dashboard, the editor with autosave, sharing as viewer or editor, and the read-only view"></a>
@@ -25,7 +44,11 @@ A Google-Docs-style editor with sharing roles and Markdown import, built with Cl
 
 ### AI agents
 
-Claude Code skills that write a script and render the finished 9:16 video, voice-over included.
+<img src="assets/showcase/happyclip-studio.svg" width="100%" alt="HappyClip Studio Episode Board: each short's progress through the workflow, with its next action">
+
+**HappyClip Studio** runs a vertical-video pipeline in eight gates, from the hook to the retention read: a Claude Code plugin writes each step and stops for approval, and a Tauri, React and Rust desktop app shows every episode's progress and runs the renders.
+
+Two Claude Code skills that write a script and render the finished 9:16 video, voice-over included:
 
 <p align="center">
 <a href="https://github.com/RamaMS06/atun-skills"><img src="assets/showcase/atun-skills.svg" width="270" alt="Pak Haji and Atun: an episode rendered by the skill, two characters talking on a bridge in a 3D village"></a>
@@ -36,13 +59,6 @@ Also: <a href="https://github.com/RamaMS06/easy-clip">easy-clip</a>, turns a lon
 
 ### Flutter
 
-<p>
-<a href="https://github.com/RamaMS06/btech-token#gh-light-mode-only"><img src="assets/cards/btech-token-light.svg" width="410" alt="btech-token: one source of design tokens compiled for Web and Flutter"></a>
-<a href="https://github.com/RamaMS06/btech-token#gh-dark-mode-only"><img src="assets/cards/btech-token-dark.svg" width="410" alt="btech-token: one source of design tokens compiled for Web and Flutter"></a>
-<a href="https://github.com/RamaMS06/find-jobs-app#gh-light-mode-only"><img src="assets/cards/find-jobs-app-light.svg" width="410" alt="Workly: job search app in Flutter"></a>
-<a href="https://github.com/RamaMS06/find-jobs-app#gh-dark-mode-only"><img src="assets/cards/find-jobs-app-dark.svg" width="410" alt="Workly: job search app in Flutter"></a>
-</p>
-
 Two packages on pub.dev:
 
 <p align="center">
@@ -50,7 +66,16 @@ Two packages on pub.dev:
 <a href="https://github.com/RamaMS06/ra_segmented_switch"><img src="assets/showcase/ra_segmented_switch.svg" width="270" alt="ra_segmented_switch running on a phone: a pill indicator slides between segments"></a>
 </p>
 
-Also: <a href="https://github.com/RamaMS06/wavify">wavify</a>, wave animations for Jetpack Compose.
+Also: <a href="https://github.com/RamaMS06/find-jobs-app">Workly</a>, a job search app with Clean Architecture and Riverpod, and <a href="https://github.com/RamaMS06/wavify">wavify</a>, wave animations for Jetpack Compose.
+
+### Experience
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/experience-dark.svg">
+  <img src="assets/experience-light.svg" width="100%" alt="Experience: UI Engineer and AI Engineer at BUMA since December 2025, Senior UI Engineer at BUMA from April 2024, Mobile Engineer at Kopnuspos from February 2021 to April 2024.">
+</picture>
+</p>
 
 ### Stack
 

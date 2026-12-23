@@ -3,6 +3,7 @@
   assets/showcase/{slug}.svg            phone mockups: a vector phone frame (iPhone 16 Pro
                                         proportions) playing a demo, with a label chip
   assets/showcase/ajaia-walkthrough.svg a browser window stepping through Ajaia Docs
+  assets/showcase/happyclip-studio.svg  a desktop window with HappyClip Studio's Episode Board
 
 Demos are embedded as animated WebP inside the SVG. Frames and chips use Primer's
 dark tokens on purpose: devices are dark, so one file reads on light and dark themes.
@@ -252,6 +253,39 @@ def walkthrough(fonts, url, steps, title) -> str:
 '''
 
 
+def app_window(fonts, title, img: bytes, aspect: float, alt: str) -> str:
+    """A desktop-app window (dark chrome, title centred) around one screenshot."""
+    reg = fonts["regular"]
+    wh = WW * aspect
+    vw, vh = WW + 2 * WPAD, BAR + wh + 2 * WPAD
+    x0, y0 = WPAD, WPAD * 0.6
+    body_h = BAR + wh
+    dots = "".join(f'<circle cx="{x0 + 18 + 16 * k}" cy="{y0 + BAR / 2}" r="5" fill="{LINE}"/>' for k in range(3))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{vw:.0f}" height="{vh:.0f}" viewBox="0 0 {vw:.1f} {vh:.1f}" role="img" aria-labelledby="t">
+  <title id="t">{escape(alt)}</title>
+  <style>
+    .rise {{ animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(8px); }} }}
+    {REDUCED_MOTION}
+  </style>
+  <defs>
+    <clipPath id="win"><rect x="{x0:.2f}" y="{y0:.2f}" width="{WW:.2f}" height="{body_h:.2f}" rx="{R}"/></clipPath>
+    {SHADOW}
+  </defs>
+  <g class="rise">
+  <rect x="{x0:.2f}" y="{y0:.2f}" width="{WW:.2f}" height="{body_h:.2f}" rx="{R}" fill="{BODY}" filter="url(#shadow)"/>
+  <g clip-path="url(#win)">
+    <image x="{x0:.2f}" y="{y0 + BAR:.2f}" width="{WW:.2f}" height="{wh:.2f}" href="data:image/webp;base64,{b64(img)}"/>
+    <line x1="{x0}" y1="{y0 + BAR:.2f}" x2="{x0 + WW}" y2="{y0 + BAR:.2f}" stroke="#010409" stroke-opacity="0.6"/>
+  </g>
+  {dots}
+  <path fill="{MUTED}" d="{reg.path(title, x0 + (WW - reg.width(title, 12)) / 2, y0 + BAR / 2 + 4.2, 12)}"/>
+  <rect x="{x0 + 0.5:.2f}" y="{y0 + 0.5:.2f}" width="{WW - 1:.2f}" height="{body_h - 1:.2f}" rx="{R - 0.5}" fill="none" stroke="{LINE}"/>
+  </g>
+</svg>
+'''
+
+
 def webp_bytes(path: Path) -> bytes:
     buf = io.BytesIO()
     Image.open(path).convert("RGB").save(buf, "WEBP", quality=82, method=6)
@@ -287,6 +321,13 @@ def main():
                 recording_webp(gif, webp)
             w, h = Image.open(webp).size
             save(slug, phone(fonts, title, kind, webp.read_bytes(), h / w))
+
+    if not args.only or args.only == "happyclip-studio":
+        src = MEDIA / "happyclip-episode-board.png"
+        w, h = Image.open(src).size
+        save("happyclip-studio", app_window(
+            fonts, "HappyClip Studio", webp_bytes(src), h / w,
+            "HappyClip Studio Episode Board: each short's progress through the workflow, with its next action"))
 
     if not args.only or args.only == "ajaia-walkthrough":
         steps = [(webp_bytes(MEDIA / "ajaia" / f"{name}.webp"), head, sub)

@@ -3,6 +3,8 @@
 Outputs (light + dark for each, from GitHub's Primer tokens):
   assets/header-{theme}.svg        animated header with the real contribution graph
   assets/cards/{slug}-{theme}.svg  one clickable card per project
+  assets/work/{slug}-{theme}.svg   one card per work project
+  assets/experience-{theme}.svg    headline numbers and the timeline of roles
   assets/stack-{theme}.svg         most used languages (live) and the tech stack
   assets/social/{name}.svg         one button per social link (same file on both themes)
 and rewrites the <!-- writing:start --> ... <!-- writing:end --> block in README.md.
@@ -66,13 +68,40 @@ LANG = {"Dart": "#00b4ab", "Kotlin": "#a97bff", "TypeScript": "#3178c6", "Python
         "Swift": "#f05138", "Vue": "#41b883", "Shell": "#89e051", "Rust": "#dea584",
         "Go": "#00add8", "C#": "#178600", "Dockerfile": "#384d54"}
 
-PROJECTS = [
-    ("btech-token", "btech-token",
-     "One source of design tokens compiled for Web and Flutter, with a theme per tenant",
-     "TypeScript", "TypeScript · Dart · Flutter"),
-    ("find-jobs-app", "Workly",
-     "Job search app in Flutter, built with Clean Architecture and Riverpod",
-     "Dart", "Dart · Flutter"),
+# Personal repo cards. Empty for now: personal work is shown by the showcase instead,
+# and smaller repos are text links in the README.
+PROJECTS: list[tuple[str, str, str, str, str]] = []
+
+# Work projects (from the portfolio). Internal, so no repo icon; only BTech-DS has
+# public code (btech-token), which the README links.
+WORK = [
+    ("btech-ds", "BTech-DS",
+     "Multi-tenant design system: one Figma token pipeline for Vue, React and Flutter, with 3 MCP servers for AI agents",
+     "TypeScript", "BUMA · TypeScript · Dart"),
+    ("buma-ui", "BUMA-UI Design System",
+     "51 token-based Flutter components, each mapped to Figma Code Connect and described for AI agents",
+     "Dart", "BUMA · Flutter"),
+    ("skillset-plugin-sdlc", "Skillset Plugin SDLC",
+     "Claude Code plugin with ten skills that takes a Figma screen to verified Vue and Flutter code",
+     "Vue", "BUMA · Claude Code"),
+    ("oren-app", "Oren App",
+     "Finance app for savings, loans and payments, rebuilt in Flutter with Clean Architecture",
+     "Dart", "Kopnuspos · Flutter"),
+]
+
+# From the portfolio's about page (CV facts)
+STATS = [("6+", "years shipping products"), ("3", "frameworks from one token pipeline"),
+         ("51", "Flutter components in Code Connect")]
+EXPERIENCE = [
+    ("Dec 2025 – now", "UI Engineer | AI Engineer", "BUMA",
+     "A multi-tenant design system for Vue, React and Flutter, plus CLI tools, MCP servers and agentic workflows that turn Figma specs into reviewed code.",
+     ["BTech-DS", "BUMA-UI Design System"]),
+    ("Apr 2024 – Dec 2025", "Senior UI Engineer", "BUMA",
+     "Tooling that turns designers' UI components into reusable Flutter and Vue code, with modular design-system docs.",
+     ["Skillset Plugin SDLC"]),
+    ("Feb 2021 – Apr 2024", "Mobile Engineer", "Kopnuspos",
+     "Rebuilt the app from scratch in Flutter with a clean architecture, alongside native Android (Kotlin) and iOS (Swift).",
+     ["Oren App"]),
 ]
 
 # Flutter's generated platform runners show up as these languages in any Dart repo;
@@ -81,10 +110,11 @@ FLUTTER_SCAFFOLD = {"C++", "CMake", "C", "Ruby", "Swift", "Objective-C", "Kotlin
 LANG_TOP = 6
 
 STACK = [
-    ("Mobile", ["Flutter", "Dart", "Riverpod", "Kotlin", "Jetpack Compose", "Kotlin Multiplatform", "Swift"]),
-    ("AI", ["Claude Code", "Agent skills", "Python", "Gemini TTS", "Playwright", "ffmpeg"]),
-    ("Web", ["TypeScript", "Next.js", "Vue", "TipTap", "Drizzle", "Turso"]),
-    ("Design", ["Figma", "Design tokens", "Design systems"]),
+    ("Mobile", ["Flutter", "Dart", "Riverpod", "GetX", "Kotlin", "Jetpack Compose", "Kotlin Multiplatform", "Swift"]),
+    ("AI", ["Claude Code", "Agent skills", "MCP servers", "RAG", "Python", "FastAPI", "Gemini TTS", "Remotion"]),
+    ("Web", ["TypeScript", "Vue", "React", "Next.js", "Tauri", "Rust", "TipTap", "Drizzle"]),
+    ("Design", ["Figma", "Design tokens", "Style Dictionary", "Code Connect", "Widgetbook"]),
+    ("Delivery", ["Azure Pipelines", "GitHub Actions", "Vercel"]),
 ]
 
 # label, url (all open in a new page on GitHub)
@@ -338,10 +368,13 @@ def header(theme, fonts, cells, now):
 CW, CH, CP = 410, 116, 16
 
 
-def card(theme, fonts, title, desc, lang, label):
+def card(theme, fonts, title, desc, lang, label, repo=True, linked=True):
+    """repo: draw the repo icon. linked: title in the link colour (it opens something)."""
     t = TOKENS[theme]
     semi, reg = fonts["semibold"], fonts["regular"]
     lines = reg.wrap(desc, 12, CW - 2 * CP, 2)
+    icon = f'<path transform="translate({CP} {CP})" fill="{t["muted"]}" d="{REPO_ICON}"/>' if repo else ""
+    title_x = CP + 24 if repo else CP
     desc_paths = "".join(
         f'<path d="{reg.path(line, CP, 56 + i * 18, 12)}"/>' for i, line in enumerate(lines))
     return svg_open(CW, CH, f"{title}: {desc}. {label}.") + f"""  <style>
@@ -351,8 +384,8 @@ def card(theme, fonts, title, desc, lang, label):
   </style>
   <rect x="0.5" y="0.5" width="{CW - 1}" height="{CH - 1}" rx="6" fill="{t["bg"]}" stroke="{t["border"]}"/>
   <g class="rise">
-    <path transform="translate({CP} {CP})" fill="{t["muted"]}" d="{REPO_ICON}"/>
-    <path fill="{t["accent"]}" d="{semi.path(title, CP + 24, 29, 14)}"/>
+    {icon}
+    <path fill="{t["accent"] if linked else t["fg"]}" d="{semi.path(title, title_x, 29, 14)}"/>
     <g fill="{t["muted"]}">{desc_paths}</g>
     <circle cx="{CP + 6}" cy="{CH - CP - 4}" r="6" fill="{LANG[lang]}"/>
     <path fill="{t["muted"]}" d="{reg.path(label, CP + 18, CH - CP, 12)}"/>
@@ -438,6 +471,84 @@ def stack(theme, fonts, langs):
 """
 
 
+def pill(t, semi, text, x, y):
+    """GitHub topic-style label; returns (svg, width)."""
+    w = semi.width(text, 12) + 2 * PILL_PAD
+    return (f'<rect x="{x:.2f}" y="{y}" width="{w:.2f}" height="{PILL_H}" rx="{PILL_H / 2}" fill="{t["accentSubtle"]}"/>'
+            f'<path fill="{t["accent"]}" d="{semi.path(text, x + PILL_PAD, y + 16, 12)}"/>'), w
+
+
+def experience(theme, fonts):
+    """Headline numbers over a timeline of roles, with the projects of each role."""
+    t = TOKENS[theme]
+    semi, reg = fonts["semibold"], fonts["regular"]
+    out = []
+
+    # numbers: three equal columns split by hairlines
+    col = (W - 2 * SP) / len(STATS)
+    for i, (value, label) in enumerate(STATS):
+        x = SP + i * col + (16 if i else 0)
+        out.append(f'<g class="rise" style="animation-delay:{i * 80}ms">'
+                   f'<path fill="{t["fg"]}" d="{semi.path(value, x, SP + 24, 28, tracking=-0.01)}"/>'
+                   f'<path fill="{t["muted"]}" d="{reg.path(label, x, SP + 46, 12)}"/></g>')
+        if i:
+            out.append(f'<line x1="{SP + i * col}" y1="{SP}" x2="{SP + i * col}" y2="{SP + 48}" stroke="{t["border"]}"/>')
+    y = SP + 48 + 24
+    out.append(f'<line x1="{SP}" y1="{y}" x2="{W - SP}" y2="{y}" stroke="{t["border"]}"/>')
+    y += 28
+
+    # timeline: period | dot and rail | role, text, projects
+    period_w, rail_x = 132, SP + 140
+    cx = rail_x + 20
+    text_w = W - SP - cx
+    dots, rows = [], []
+    for i, (period, role, place, text, projects) in enumerate(EXPERIENCE):
+        top = y
+        dot_y = top + 9
+        current = i == 0
+        dots.append((dot_y, current))
+        g = [f'<path fill="{t["muted"]}" d="{reg.path(period, SP, top + 14, 12)}"/>',
+             f'<path fill="{t["fg"]}" d="{semi.path(role, cx, top + 14, 14)}"/>',
+             f'<path fill="{t["muted"]}" d="{reg.path("· " + place, cx + semi.width(role, 14) + 6, top + 14, 14)}"/>']
+        ly = top + 36
+        for line in reg.wrap(text, 12, text_w, 2):
+            g.append(f'<path fill="{t["muted"]}" d="{reg.path(line, cx, ly, 12)}"/>')
+            ly += 18
+        px = cx
+        for name in projects:
+            svg, w = pill(t, semi, name, px, ly - 6)
+            g.append(svg)
+            px += w + PILL_GAP
+        rows.append(f'<g class="rise" style="animation-delay:{240 + i * 100}ms">{"".join(g)}</g>')
+        y = ly - 6 + PILL_H + 24
+    h = y - 24 + SP
+
+    rail = (f'<line x1="{rail_x}" y1="{dots[0][0]}" x2="{rail_x}" y2="{dots[-1][0]}" '
+            f'stroke="{t["border"]}" stroke-width="2"/>')
+    dot_svg = "".join(
+        (f'<circle class="pulse" cx="{rail_x}" cy="{dy}" r="5" fill="{t["success"]}"/>'
+         f'<circle cx="{rail_x}" cy="{dy}" r="5" fill="{t["success"]}"/>') if cur else
+        f'<circle cx="{rail_x}" cy="{dy}" r="5" fill="{t["bg"]}" stroke="{t["neutral"]}" stroke-width="2"/>'
+        for dy, cur in dots)
+
+    title = "Experience. " + "; ".join(f"{v} {l}" for v, l in STATS) + ". " + " ".join(
+        f"{r} at {p}, {d}: {txt}" for d, r, p, txt, _ in EXPERIENCE)
+    return svg_open(W, h, title) + f"""  <style>
+    .rise {{ animation: rise 600ms {EASE} both; }}
+    .pulse {{ animation: pulse 2400ms ease-out 1200ms infinite; transform-box: fill-box; transform-origin: center; opacity: 0; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(6px); }} }}
+    @keyframes pulse {{ 0% {{ opacity: 0.45; transform: scale(1); }} 70%, 100% {{ opacity: 0; transform: scale(2.6); }} }}
+    {REDUCED_MOTION}
+  </style>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{h - 1}" rx="6" fill="{t["bg"]}" stroke="{t["border"]}"/>
+  {chr(10).join("  " + o for o in out).strip()}
+  {rail}
+  {dot_svg}
+  {chr(10).join("  " + r for r in rows).strip()}
+</svg>
+"""
+
+
 # Octicon arrow-up-right-16 (MIT)
 ARROW = ("M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2"
          "l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z")
@@ -495,6 +606,10 @@ def main():
         for slug, title, desc, lang, label in PROJECTS:
             write(ROOT / f"assets/cards/{slug}-{theme}.svg",
                   card(theme, fonts, title, desc, lang, label))
+        for slug, title, desc, lang, label in WORK:
+            write(ROOT / f"assets/work/{slug}-{theme}.svg",
+                  card(theme, fonts, title, desc, lang, label, repo=False, linked=slug == "btech-ds"))
+        write(ROOT / f"assets/experience-{theme}.svg", experience(theme, fonts))
         if langs:  # keep the last image when the API cannot be read
             write(ROOT / f"assets/stack-{theme}.svg", stack(theme, fonts, langs))
     for label, _ in SOCIALS:
