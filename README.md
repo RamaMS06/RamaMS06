@@ -98,7 +98,7 @@ A take-home assessment: a Google-Docs-style editor with sharing roles and Markdo
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
-  <img src="assets/stack-light.svg" width="100%" alt="Most used languages across public repos, and the tech stack: Flutter, Dart, Kotlin, Jetpack Compose, Swift, Claude Code, MCP, Python, TypeScript, Vue, React, Tauri, Rust, Figma and design tokens.">
+  <img src="assets/stack-light.svg" width="100%" alt="Most used languages across public repos, and the tech stack: Flutter, Dart, Kotlin, Jetpack Compose, Swift, Claude API, MCP servers, Python, AI tools Claude Code, Codex and Cursor, TypeScript, Vue, React, Tauri, Rust, Figma and design tokens.">
 </picture>
 </p>
 

@@ -119,8 +119,9 @@ LANG_TOP = 6
 
 STACK = [
     ("Mobile", ["Flutter", "Dart", "Riverpod", "GetX", "Kotlin", "Jetpack Compose", "Kotlin Multiplatform", "Swift"]),
-    ("AI", ["Claude Code", "Agent skills", "MCP servers", "RAG", "Python", "FastAPI", "Gemini TTS", "Remotion"]),
-    ("Web", ["TypeScript", "Vue", "React", "Next.js", "Tauri", "Rust", "TipTap", "Drizzle"]),
+    ("AI", ["Claude API", "Agent skills", "MCP servers", "Prompt caching", "RAG", "Python", "FastAPI", "Gemini TTS"]),
+    ("AI tools", ["Claude Code", "Codex", "Cursor"]),   # what I use day to day; keep it to tools I really use
+    ("Web", ["TypeScript", "Vue", "React", "Next.js", "Tauri", "Rust", "TipTap", "Drizzle", "Remotion"]),
     ("Design", ["Figma", "Design tokens", "Style Dictionary", "Code Connect", "Widgetbook"]),
     ("Delivery", ["Azure Pipelines", "GitHub Actions", "Vercel"]),
 ]

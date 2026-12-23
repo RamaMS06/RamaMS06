@@ -47,6 +47,6 @@ Skillset Plugin SDLC is a Claude Code plugin with 10 skills that takes frontend 
 
 ## Tools
 
-Claude Code (Opus for planning, Sonnet for implementation), skills, plugins and slash commands, hooks, MCP servers (including Figma MCP), Claude Code's built-in browser, `/code-review` and `/simplify`, and Playwright with ffmpeg for rendering videos.
+Day to day I use Claude Code, Codex and Cursor. Most of the work above runs in Claude Code: Opus for planning, Sonnet for implementation, plus skills, plugins and slash commands, hooks, MCP servers (including Figma MCP), Claude Code's built-in browser, and `/code-review` and `/simplify`. Playwright with ffmpeg renders the videos.
 
 [← Back to profile](../README.md)
