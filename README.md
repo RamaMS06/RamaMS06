@@ -50,6 +50,12 @@ How I work with agents, with examples from these projects: **[How I build with A
 
 ### At work
 
+The two design-system sites I built as Senior UI Engineer at BUMA. Both are internal, so these are recorded from the running sites.
+
+<img src="assets/showcase/buma-ui-docs.svg" width="100%" alt="BUMA-UI Docs, recorded from the site: the home page, the components, the Button guidelines and its Web tab, design tokens, switching to Bahasa Indonesia, and search. Built with React, TypeScript, Vite, MDX, SCSS tokens and Azure Pipelines.">
+
+<img src="assets/showcase/widgetbook.svg" width="100%" alt="BUMA Widgetbook, recorded from the site: 54 Flutter components, UIButton running live in Flutter web with its code, the colour palette, wireframe to code, and search opening UIChartDonut. Built with Flutter web, React, TypeScript, Vite, design tokens and Firebase Hosting.">
+
 <p>
 <a href="docs/work/btech-ds.md#gh-light-mode-only"><img src="assets/work/btech-ds-light.svg" width="410" alt="BTech-DS: multi-tenant design system, one Figma token pipeline for Vue, React and Flutter, with MCP servers for AI agents"></a>
 <a href="docs/work/btech-ds.md#gh-dark-mode-only"><img src="assets/work/btech-ds-dark.svg" width="410" alt="BTech-DS: multi-tenant design system, one Figma token pipeline for Vue, React and Flutter, with MCP servers for AI agents"></a>

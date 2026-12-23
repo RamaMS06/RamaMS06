@@ -1,0 +1,38 @@
+[
+ {
+  "duration": 16.457,
+  "marks": [
+   {
+    "label": "components",
+    "at": 0.293
+   },
+   {
+    "label": "preview",
+    "at": 4.753
+   },
+   {
+    "label": "code",
+    "at": 13.654
+   }
+  ],
+  "file": "take-1-preview.mp4"
+ },
+ {
+  "duration": 16.031,
+  "marks": [
+   {
+    "label": "color",
+    "at": 0.299
+   },
+   {
+    "label": "wireframe",
+    "at": 6.274
+   },
+   {
+    "label": "search",
+    "at": 9.344
+   }
+  ],
+  "file": "take-2-foundations.mp4"
+ }
+]

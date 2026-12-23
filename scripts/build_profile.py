@@ -103,10 +103,10 @@ STATS = [("6+", "years shipping products"), ("3", "frameworks from one token pip
 EXPERIENCE = [
     ("Dec 2025 – now", "UI Engineer | AI Engineer", "BUMA",
      "A multi-tenant design system for Vue, React and Flutter, plus CLI tools, MCP servers and agentic workflows that turn Figma specs into reviewed code.",
-     ["BTech-DS", "BUMA-UI Design System"]),
+     ["BTech-DS", "BUMA-UI Design System", "Skillset Plugin SDLC"]),
     ("Apr 2024 – Dec 2025", "Senior UI Engineer", "BUMA",
      "Tooling that turns designers' UI components into reusable Flutter and Vue code, with modular design-system docs.",
-     ["Skillset Plugin SDLC"]),
+     ["BUMA-UI Docs", "Widgetbook"]),
     ("Feb 2020 – Apr 2024", "Mobile Engineer", "Kopnuspos",
      "Rebuilt the app from scratch in Flutter with a clean architecture, alongside native Android (Kotlin) and iOS (Swift).",
      ["Oren App"]),

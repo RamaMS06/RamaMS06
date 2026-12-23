@@ -1,0 +1,42 @@
+[
+ {
+  "duration": 14.019,
+  "marks": [
+   {
+    "label": "home",
+    "at": 0.308
+   },
+   {
+    "label": "components",
+    "at": 3.374
+   },
+   {
+    "label": "button",
+    "at": 6.675
+   },
+   {
+    "label": "platforms",
+    "at": 11.406
+   }
+  ],
+  "file": "take-1-components.mp4"
+ },
+ {
+  "duration": 13.592,
+  "marks": [
+   {
+    "label": "tokens",
+    "at": 0.962
+   },
+   {
+    "label": "i18n",
+    "at": 5.856
+   },
+   {
+    "label": "search",
+    "at": 9.441
+   }
+  ],
+  "file": "take-2-tokens.mp4"
+ }
+]

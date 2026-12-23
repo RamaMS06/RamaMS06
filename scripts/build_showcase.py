@@ -5,6 +5,8 @@
   assets/showcase/ajaia-walkthrough.svg a browser window stepping through Ajaia Docs
   assets/showcase/happyclip-studio.svg  HappyClip Studio recorded from the running app, captioned
                                         per scene, with the stack it is built with
+  assets/showcase/buma-ui-docs.svg      the same for the two BUMA design-system sites, in a browser
+  assets/showcase/widgetbook.svg        window (scripts/buma/record.mjs records them)
 
 Demos are embedded as animated WebP inside the SVG. Frames and chips use Primer's
 dark tokens on purpose: devices are dark, so one file reads on light and dark themes.
@@ -68,6 +70,35 @@ HAPPYCLIP_SCENES = {
     "hotclip": ("Cut the hottest moments", "Long videos and streams become vertical shorts with word-by-word subtitles."),
 }
 HAPPYCLIP_STACK = ["Tauri", "Rust", "React", "TypeScript", "Remotion", "Claude Code plugin"]
+
+# The BUMA design-system sites, recorded the same way (scripts/buma/record.mjs). Both repos
+# are internal: they run locally with login off, and only the recording is published.
+# slug: (media folder, address bar text, lock icon, captions per scene mark, stack, title)
+WORK_SITES = {
+    "buma-ui-docs": ("buma-ui-docs", "BUMA-UI Docs · internal", False, {
+        "home": ("BSpace Design System docs", "The docs site for BUMA's design system, built in React with MDX pages."),
+        "components": ("Every component in one place", "Web and mobile components, each with guidelines, usage and status."),
+        "button": ("Guidelines first", "Anatomy and variants, with the Design, Vue and Flutter status on top."),
+        "platforms": ("A tab per platform", "Resources, usage and attributes for the Web and Mobile code."),
+        "tokens": ("Design tokens", "Colour, type, spacing and more, shared by web and mobile."),
+        "i18n": ("English and Bahasa Indonesia", "Every page switches language in place."),
+        "search": ("Search everything", "Ctrl+K finds a component and each section inside it."),
+    }, ["React", "TypeScript", "Vite", "MDX", "SCSS tokens", "Azure Pipelines"],
+        "BUMA-UI Docs, recorded from the site: the home page, the components, the Button guidelines and "
+        "its Web tab, design tokens, switching to Bahasa Indonesia, and search. Built with React, "
+        "TypeScript, Vite, MDX, SCSS tokens and Azure Pipelines."),
+    "widgetbook": ("widgetbook", "buma-ui-widgetbook.web.app", True, {
+        "components": ("54 Flutter components", "A React docs site for the Flutter library, grouped by atomic level."),
+        "preview": ("The real widget, live", "Each page runs the component in Flutter web, in portrait or landscape."),
+        "code": ("Code to copy", "The same variant as Dart, ready to paste."),
+        "color": ("Colour from the tokens", "Palettes come from the design tokens; click one to copy its Flutter token."),
+        "wireframe": ("Wireframe to code", "Paste a Figma frame and get the matching BUMA components with code."),
+        "search": ("Search, then preview", "Ctrl+K finds a component; UIChartDonut opens with its live chart."),
+    }, ["Flutter web", "React", "TypeScript", "Vite", "Design tokens", "Firebase Hosting"],
+        "BUMA Widgetbook, recorded from the site: 54 Flutter components, UIButton running live in "
+        "Flutter web with its code, the colour palette, wireframe to code, and search opening "
+        "UIChartDonut. Built with Flutter web, React, TypeScript, Vite, design tokens and Firebase Hosting."),
+}
 XFADE, REC_FPS = 0.4, 20          # 20 fps: every frame is exactly 50 ms, so captions never drift
 
 # Primer dark tokens, used on both themes (see module docstring)
@@ -291,13 +322,17 @@ def join_takes(folder: Path, out_webp: Path, width: int, quality: int):
     return scenes, total
 
 
-def app_recording(fonts, webp: bytes, scenes, total, stack, title) -> str:
-    """The app's own recording in a window (the app draws its own title bar), a caption
-    bar timed to the recorded scenes, and the stack it is built with underneath."""
+def app_recording(fonts, webp: bytes, scenes, total, stack, title,
+                  captions=HAPPYCLIP_SCENES, url=None, lock=True) -> str:
+    """A recording in a window, a caption bar timed to the recorded scenes, and the stack
+    it is built with underneath. A desktop app draws its own title bar; a website (url
+    given) gets a browser bar with that address."""
     semi, reg = fonts["semibold"], fonts["regular"]
     x0, y0 = WPAD, WPAD * 0.6
-    fy = y0 + WH
-    body_h = WH + FOOT
+    bar = BAR if url else 0.0
+    sy = y0 + bar
+    fy = sy + WH
+    body_h = bar + WH + FOOT
     n, fade = len(scenes), 0.25
     bounds = [(s, scenes[i + 1][1] if i + 1 < n else total) for i, (_, s) in enumerate(scenes)]
     pc = lambda sec: max(0.0, min(100.0, sec / total * 100))
@@ -308,7 +343,7 @@ def app_recording(fonts, webp: bytes, scenes, total, stack, title) -> str:
     seg_w = (WW - 32 - gap * (n - 1)) / n
     segs, caps = [], []
     for i, ((label, _), (a, b)) in enumerate(zip(scenes, bounds)):
-        head, sub = HAPPYCLIP_SCENES[label]
+        head, sub = captions[label]
         if i == 0:   # visible from the start, fades out at its end, back in at the loop
             kf = f"0%, {pc(b - fade):.3f}% {{ opacity: 1; }} {pc(b):.3f}%, {pc(total - fade):.3f}% {{ opacity: 0; }} 100% {{ opacity: 1; }}"
         else:
@@ -345,6 +380,19 @@ def app_recording(fonts, webp: bytes, scenes, total, stack, title) -> str:
         cx += w + cgap
     vw, vh = WW + 2 * WPAD, cy + ch + WPAD
 
+    chrome = ""
+    if url:   # browser bar: three dots and a centred address pill, as in walkthrough()
+        icon_w = 16 if lock else 0
+        pill_w = reg.width(url, 12) + 20 + icon_w
+        pill_x = x0 + (WW - pill_w) / 2
+        chrome = "".join(f'<circle cx="{x0 + 18 + 16 * k}" cy="{y0 + BAR / 2}" r="5" fill="{LINE}"/>' for k in range(3))
+        chrome += (f'<rect x="{pill_x:.2f}" y="{y0 + 7:.2f}" width="{pill_w:.2f}" height="{BAR - 14:.2f}" '
+                   f'rx="{(BAR - 14) / 2:.2f}" fill="#0d1117" stroke="{LINE}"/>')
+        if lock:
+            chrome += f'<path fill="{MUTED}" transform="translate({pill_x + 10:.2f} {y0 + BAR / 2 - 6:.2f}) scale(0.75)" d="{LOCK}"/>'
+        chrome += f'<path fill="{MUTED}" d="{reg.path(url, pill_x + 10 + icon_w, y0 + BAR / 2 + 4.2, 12)}"/>'
+        chrome += f'<line x1="{x0}" y1="{sy:.2f}" x2="{x0 + WW}" y2="{sy:.2f}" stroke="#010409" stroke-opacity="0.6"/>'
+
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{vw:.0f}" height="{vh:.0f}" viewBox="0 0 {vw:.1f} {vh:.1f}" role="img" aria-labelledby="t">
   <title id="t">{escape(title)}</title>
   <style>
@@ -356,9 +404,10 @@ def app_recording(fonts, webp: bytes, scenes, total, stack, title) -> str:
   </defs>
   <rect x="{x0:.2f}" y="{y0:.2f}" width="{WW:.2f}" height="{body_h:.2f}" rx="{R}" fill="{BODY}" filter="url(#shadow)"/>
   <g clip-path="url(#win)">
-    <image x="{x0:.2f}" y="{y0:.2f}" width="{WW:.2f}" height="{WH:.2f}" href="data:image/webp;base64,{b64(webp)}"/>
+    <image x="{x0:.2f}" y="{sy:.2f}" width="{WW:.2f}" height="{WH:.2f}" href="data:image/webp;base64,{b64(webp)}"/>
     <line x1="{x0}" y1="{fy:.2f}" x2="{x0 + WW}" y2="{fy:.2f}" stroke="#010409" stroke-opacity="0.6"/>
   </g>
+  {chrome}
   {"".join(segs)}
   {"".join(caps)}
   <rect x="{x0 + 0.5:.2f}" y="{y0 + 0.5:.2f}" width="{WW - 1:.2f}" height="{body_h - 1:.2f}" rx="{R - 0.5}" fill="none" stroke="{LINE}"/>
@@ -415,6 +464,16 @@ def main():
                 "HappyClip Studio walkthrough: welcome, connect an agent, the episode board, an episode's "
                 "voice-over gate, new episodes, 107 animation styles and Hot-Clip. Built with Tauri, Rust, "
                 "React, TypeScript, Remotion and a Claude Code plugin."))
+
+    for slug, (folder, url, lock, captions, stack, title) in WORK_SITES.items():
+        if args.only and args.only != slug:
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
+            webp = Path(tmp) / f"{slug}.webp"
+            scenes, total = join_takes(MEDIA / folder, webp, args.width, args.quality)
+            print(f"{slug} scenes:", [(l, round(s, 2)) for l, s in scenes], f"loop {total}s")
+            save(slug, app_recording(fonts, webp.read_bytes(), scenes, total, stack, title,
+                                     captions=captions, url=url, lock=lock))
 
     if not args.only or args.only == "ajaia-walkthrough":
         steps = [(webp_bytes(MEDIA / "ajaia" / f"{name}.webp"), head, sub)
