@@ -37,7 +37,8 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parent.parent
 LOGIN = "RamaMS06"
 MEDIUM_FEED = "https://medium.com/feed/@ramamuhammads08"
-# Repos never shown as "Now": this profile repo and the old pages site.
+# Repos left out of "Now" and of the language bar: this profile repo, and the old
+# pages site (an exported site, all HTML).
 NOT_NOW = {"RamaMS06", "ramams06.github.io"}
 FALLBACK_NOW = "Building design systems and AI agents"
 
@@ -62,7 +63,8 @@ TOKENS = {
 # GitHub linguist colours
 LANG = {"Dart": "#00b4ab", "Kotlin": "#a97bff", "TypeScript": "#3178c6", "Python": "#3572a5",
         "JavaScript": "#f1e05a", "HTML": "#e34c26", "CSS": "#663399", "Java": "#b07219",
-        "Swift": "#f05138", "Vue": "#41b883", "Shell": "#89e051"}
+        "Swift": "#f05138", "Vue": "#41b883", "Shell": "#89e051", "Rust": "#dea584",
+        "Go": "#00add8", "C#": "#178600", "Dockerfile": "#384d54"}
 
 PROJECTS = [
     ("btech-token", "btech-token",
@@ -237,7 +239,7 @@ def languages():
     try:
         totals = {}
         for repo in api_json(f"/users/{LOGIN}/repos?type=owner&per_page=100"):
-            if repo["fork"] or repo["archived"] or repo["name"] == LOGIN:
+            if repo["fork"] or repo["archived"] or repo["name"] in NOT_NOW:
                 continue
             langs = api_json(f"/repos/{LOGIN}/{repo['name']}/languages")
             if "Dart" in langs:
