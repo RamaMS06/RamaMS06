@@ -3,7 +3,8 @@
   assets/showcase/{slug}.svg            phone mockups: a vector phone frame (iPhone 16 Pro
                                         proportions) playing a demo, with a label chip
   assets/showcase/ajaia-walkthrough.svg a browser window stepping through Ajaia Docs
-  assets/showcase/happyclip-studio.svg  a desktop window with HappyClip Studio's Episode Board
+  assets/showcase/happyclip-studio.svg  HappyClip Studio recorded from the running app, captioned
+                                        per scene, with the stack it is built with
 
 Demos are embedded as animated WebP inside the SVG. Frames and chips use Primer's
 dark tokens on purpose: devices are dark, so one file reads on light and dark themes.
@@ -17,6 +18,7 @@ from __future__ import annotations
 import argparse
 import base64
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -53,6 +55,20 @@ AJAIA_STEPS = [
     ("4-share", "Share by name or email", "Add people as viewer or editor, change a role, or revoke access."),
     ("5-view-only", "Viewers can only read", "Carol opens the same document: toolbar off, a View only banner."),
 ]
+
+# Recorded from the running app (scripts/happyclip/record.mjs): three takes in
+# media/happyclip/, joined with a short crossfade. Scene marks come from timeline.json.
+HAPPYCLIP_SCENES = {
+    "welcome": ("Open HappyClip Studio", "A Tauri desktop app: Rust underneath, React and TypeScript on screen."),
+    "connect": ("Bring your own agent", "Claude Code, Codex, Gemini CLI or any ACP agent runs the pipeline."),
+    "board": ("Every episode, every gate", "Progress comes from the files the pipeline writes, so it matches the repo."),
+    "episode": ("One gate at a time", "Each step stops for approval. The voice-over speaks in my own voice."),
+    "new": ("Start from a niche", "Topic, hook, research and script for up to ten videos at once."),
+    "styles": ("107 animation styles", "Named looks and a catalog the plugin renders with Remotion."),
+    "hotclip": ("Cut the hottest moments", "Long videos and streams become vertical shorts with word-by-word subtitles."),
+}
+HAPPYCLIP_STACK = ["Tauri", "Rust", "React", "TypeScript", "Remotion", "Claude Code plugin"]
+XFADE, REC_FPS = 0.4, 20          # 20 fps: every frame is exactly 50 ms, so captions never drift
 
 # Primer dark tokens, used on both themes (see module docstring)
 BODY, LINE, RIM_HI, FG, MUTED = "#151b23", "#3d444d", "#6e7681", "#f0f6fc", "#9198a1"
@@ -253,35 +269,100 @@ def walkthrough(fonts, url, steps, title) -> str:
 '''
 
 
-def app_window(fonts, title, img: bytes, aspect: float, alt: str) -> str:
-    """A desktop-app window (dark chrome, title centred) around one screenshot."""
-    reg = fonts["regular"]
-    wh = WW * aspect
-    vw, vh = WW + 2 * WPAD, BAR + wh + 2 * WPAD
+def join_takes(folder: Path, out_webp: Path, width: int, quality: int):
+    """Crossfade the takes into one loop; returns [(label, start s)], total s."""
+    takes = json.loads((folder / "timeline.json").read_text())
+    inputs, filters, scenes = [], [], []
+    offset, prev = 0.0, "[0:v]"
+    for k, t in enumerate(takes):
+        inputs += ["-i", str(folder / t["file"])]
+        start = offset - (XFADE if k else 0)
+        scenes += [(m["label"], max(start + m["at"], 0) if (k or j) else 0.0)
+                   for j, m in enumerate(t["marks"])]
+        if k:
+            filters.append(f"{prev}[{k}:v]xfade=transition=fade:duration={XFADE}:offset={start:.3f}[v{k}]")
+            prev = f"[v{k}]"
+        offset = start + t["duration"]
+    total = round(offset * REC_FPS) / REC_FPS
+    filters.append(f"{prev}fps={REC_FPS},scale={width}:-2:flags=lanczos,trim=duration={total}[out]")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(filters),
+                    "-map", "[out]", "-c:v", "libwebp_anim", "-lossless", "0", "-q:v", str(quality),
+                    "-compression_level", "6", "-loop", "0", str(out_webp)], check=True)
+    return scenes, total
+
+
+def app_recording(fonts, webp: bytes, scenes, total, stack, title) -> str:
+    """The app's own recording in a window (the app draws its own title bar), a caption
+    bar timed to the recorded scenes, and the stack it is built with underneath."""
+    semi, reg = fonts["semibold"], fonts["regular"]
     x0, y0 = WPAD, WPAD * 0.6
-    body_h = BAR + wh
-    dots = "".join(f'<circle cx="{x0 + 18 + 16 * k}" cy="{y0 + BAR / 2}" r="5" fill="{LINE}"/>' for k in range(3))
+    fy = y0 + WH
+    body_h = WH + FOOT
+    n, fade = len(scenes), 0.25
+    bounds = [(s, scenes[i + 1][1] if i + 1 < n else total) for i, (_, s) in enumerate(scenes)]
+    pc = lambda sec: max(0.0, min(100.0, sec / total * 100))
+
+    css = [f".cap {{ opacity: 0; animation-duration: {total}s; animation-timing-function: linear;"
+           " animation-iteration-count: infinite; }", ".cap.first { opacity: 1; }"]
+    gap = 6.0
+    seg_w = (WW - 32 - gap * (n - 1)) / n
+    segs, caps = [], []
+    for i, ((label, _), (a, b)) in enumerate(zip(scenes, bounds)):
+        head, sub = HAPPYCLIP_SCENES[label]
+        if i == 0:   # visible from the start, fades out at its end, back in at the loop
+            kf = f"0%, {pc(b - fade):.3f}% {{ opacity: 1; }} {pc(b):.3f}%, {pc(total - fade):.3f}% {{ opacity: 0; }} 100% {{ opacity: 1; }}"
+        else:
+            kf = (f"0%, {pc(a - fade):.3f}% {{ opacity: 0; }} {pc(a):.3f}%, {pc(b - fade):.3f}% {{ opacity: 1; }}"
+                  f" {pc(b):.3f}%, 100% {{ opacity: 0; }}") if i < n - 1 else \
+                 (f"0%, {pc(a - fade):.3f}% {{ opacity: 0; }} {pc(a):.3f}%, {pc(total - fade):.3f}% {{ opacity: 1; }} 100% {{ opacity: 0; }}")
+        css.append(f".c{i} {{ animation-name: c{i}; }} @keyframes c{i} {{ {kf} }}")
+        css.append(f".p{i} {{ transform: scaleX(0); animation: p{i} {total}s linear infinite; }}")
+        css.append(f"@keyframes p{i} {{ 0%, {pc(a):.3f}% {{ transform: scaleX(0); }}"
+                   f" {pc(b):.3f}%, 99.99% {{ transform: scaleX(1); }} 100% {{ transform: scaleX(0); }} }}")
+        px = x0 + 16 + i * (seg_w + gap)
+        segs.append(f'<rect x="{px:.2f}" y="{fy + 14:.2f}" width="{seg_w:.2f}" height="3" rx="1.5" fill="{LINE}"/>'
+                    f'<rect class="p{i}" style="transform-origin: {px:.2f}px 0" x="{px:.2f}" y="{fy + 14:.2f}" '
+                    f'width="{seg_w:.2f}" height="3" rx="1.5" fill="{FG}"/>')
+        hx = x0 + 16 + reg.width(f"{n}/{n}", 12) + 12
+        cls = f"cap c{i}" + (" first" if i == 0 else "")
+        caps.append(f'<g class="{cls}"><path fill="{MUTED}" d="{reg.path(f"{i + 1}/{n}", x0 + 16, fy + 44, 12)}"/>'
+                    f'<path fill="{FG}" d="{semi.path(head, hx, fy + 44, 14)}"/>'
+                    f'<path fill="{MUTED}" d="{reg.path(sub, hx, fy + 63, 12)}"/></g>')
+    css.append(REDUCED_MOTION)
+
+    # "Built with" row of chips, centred under the window
+    ch, cpad, cgap = 26.0, 11.0, 8.0
+    label = "Built with"
+    widths = [semi.width(s, 12) + 2 * cpad for s in stack]
+    row_w = reg.width(label, 12) + 12 + sum(widths) + cgap * (len(stack) - 1)
+    cx = x0 + (WW - row_w) / 2
+    cy = y0 + body_h + 18
+    chips = [f'<path fill="{MUTED}" d="{reg.path(label, cx, cy + 17, 12)}"/>']
+    cx += reg.width(label, 12) + 12
+    for s, w in zip(stack, widths):
+        chips.append(f'<rect x="{cx:.2f}" y="{cy:.2f}" width="{w:.2f}" height="{ch}" rx="{ch / 2}" fill="{BODY}" stroke="{LINE}"/>'
+                     f'<path fill="{FG}" d="{semi.path(s, cx + cpad, cy + 17, 12)}"/>')
+        cx += w + cgap
+    vw, vh = WW + 2 * WPAD, cy + ch + WPAD
+
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{vw:.0f}" height="{vh:.0f}" viewBox="0 0 {vw:.1f} {vh:.1f}" role="img" aria-labelledby="t">
-  <title id="t">{escape(alt)}</title>
+  <title id="t">{escape(title)}</title>
   <style>
-    .rise {{ animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }}
-    @keyframes rise {{ from {{ opacity: 0; transform: translateY(8px); }} }}
-    {REDUCED_MOTION}
+    {(chr(10) + "    ").join(css)}
   </style>
   <defs>
     <clipPath id="win"><rect x="{x0:.2f}" y="{y0:.2f}" width="{WW:.2f}" height="{body_h:.2f}" rx="{R}"/></clipPath>
     {SHADOW}
   </defs>
-  <g class="rise">
   <rect x="{x0:.2f}" y="{y0:.2f}" width="{WW:.2f}" height="{body_h:.2f}" rx="{R}" fill="{BODY}" filter="url(#shadow)"/>
   <g clip-path="url(#win)">
-    <image x="{x0:.2f}" y="{y0 + BAR:.2f}" width="{WW:.2f}" height="{wh:.2f}" href="data:image/webp;base64,{b64(img)}"/>
-    <line x1="{x0}" y1="{y0 + BAR:.2f}" x2="{x0 + WW}" y2="{y0 + BAR:.2f}" stroke="#010409" stroke-opacity="0.6"/>
+    <image x="{x0:.2f}" y="{y0:.2f}" width="{WW:.2f}" height="{WH:.2f}" href="data:image/webp;base64,{b64(webp)}"/>
+    <line x1="{x0}" y1="{fy:.2f}" x2="{x0 + WW}" y2="{fy:.2f}" stroke="#010409" stroke-opacity="0.6"/>
   </g>
-  {dots}
-  <path fill="{MUTED}" d="{reg.path(title, x0 + (WW - reg.width(title, 12)) / 2, y0 + BAR / 2 + 4.2, 12)}"/>
+  {"".join(segs)}
+  {"".join(caps)}
   <rect x="{x0 + 0.5:.2f}" y="{y0 + 0.5:.2f}" width="{WW - 1:.2f}" height="{body_h - 1:.2f}" rx="{R - 0.5}" fill="none" stroke="{LINE}"/>
-  </g>
+  {"".join(chips)}
 </svg>
 '''
 
@@ -297,7 +378,9 @@ def webp_bytes(path: Path) -> bytes:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fonts", required=True, type=Path)
-    ap.add_argument("--only", help="build one slug (or 'ajaia-walkthrough')")
+    ap.add_argument("--only", help="build one slug (or 'ajaia-walkthrough', 'happyclip-studio')")
+    ap.add_argument("--width", type=int, default=1000, help="HappyClip recording width in px")
+    ap.add_argument("--quality", type=int, default=82, help="HappyClip recording WebP quality")
     args = ap.parse_args()
     fonts = {"semibold": Face(args.fonts / "MonaSans-SemiBold.ttf"),
              "regular": Face(args.fonts / "MonaSans-Regular.ttf")}
@@ -323,11 +406,15 @@ def main():
             save(slug, phone(fonts, title, kind, webp.read_bytes(), h / w))
 
     if not args.only or args.only == "happyclip-studio":
-        src = MEDIA / "happyclip-episode-board.png"
-        w, h = Image.open(src).size
-        save("happyclip-studio", app_window(
-            fonts, "HappyClip Studio", webp_bytes(src), h / w,
-            "HappyClip Studio Episode Board: each short's progress through the workflow, with its next action"))
+        with tempfile.TemporaryDirectory() as tmp:
+            webp = Path(tmp) / "happyclip.webp"
+            scenes, total = join_takes(MEDIA / "happyclip", webp, args.width, args.quality)
+            print("happyclip scenes:", [(l, round(s, 2)) for l, s in scenes], f"loop {total}s")
+            save("happyclip-studio", app_recording(
+                fonts, webp.read_bytes(), scenes, total, HAPPYCLIP_STACK,
+                "HappyClip Studio walkthrough: welcome, connect an agent, the episode board, an episode's "
+                "voice-over gate, new episodes, 107 animation styles and Hot-Clip. Built with Tauri, Rust, "
+                "React, TypeScript, Remotion and a Claude Code plugin."))
 
     if not args.only or args.only == "ajaia-walkthrough":
         steps = [(webp_bytes(MEDIA / "ajaia" / f"{name}.webp"), head, sub)

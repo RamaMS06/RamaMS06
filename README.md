@@ -16,6 +16,21 @@ I build mobile apps with Flutter, Kotlin and Swift, the design systems that keep
 <a href="mailto:ramamuhammads08@gmail.com"><img src="assets/social/email.svg" height="32" alt="Email"></a>
 </p>
 
+### AI agents
+
+<img src="assets/showcase/happyclip-studio.svg" width="100%" alt="HappyClip Studio, recorded from the app: the welcome screen, connecting an AI agent, the episode board, an episode's voice-over step, new episodes, 107 animation styles and Hot-Clip. Built with Tauri, Rust, React, TypeScript, Remotion and a Claude Code plugin.">
+
+**HappyClip Studio** is a desktop app for making animated shorts with an AI agent. Its Claude Code plugin runs eight gates, from the hook to the retention read, and stops at each one for approval. The app shows every episode's progress, runs the Remotion renders and hosts the agent chat. Tauri with a Rust backend, React and TypeScript.
+
+Two Claude Code skills that write a script and render the finished 9:16 video, voice-over included:
+
+<p align="center">
+<a href="https://github.com/RamaMS06/atun-skills"><img src="assets/showcase/atun-skills.svg" width="270" alt="Pak Haji and Atun: an episode rendered by the skill, two characters talking on a bridge in a 3D village"></a>
+<a href="https://github.com/RamaMS06/hi-amar-skills"><img src="assets/showcase/hi-amar-skills.svg" width="270" alt="Hi Amar: a calm stickman short rendered by the skill, about taking a rest"></a>
+</p>
+
+Also: <a href="https://github.com/RamaMS06/easy-clip">easy-clip</a>, turns a long video into captioned vertical shorts.
+
 ### At work
 
 <p>
@@ -35,28 +50,6 @@ I build mobile apps with Flutter, Kotlin and Swift, the design systems that keep
 </picture>
 </p>
 
-### Featured · Ajaia Docs
-
-<a href="https://ajaia-app-bice.vercel.app"><img src="assets/showcase/ajaia-walkthrough.svg" width="100%" alt="Ajaia Docs walkthrough: sign in as a demo user, the documents dashboard, the editor with autosave, sharing as viewer or editor, and the read-only view"></a>
-
-A Google-Docs-style editor with sharing roles and Markdown import, built with Claude Code from a written plan: 24 requirements, 18 acceptance criteria, 69 tests. Next.js, TipTap, Drizzle, Turso.<br>
-<a href="https://ajaia-app-bice.vercel.app">Try it live</a> · <a href="https://github.com/RamaMS06/AjaiaApp">Code</a> · <a href="https://github.com/RamaMS06/AjaiaApp/blob/HEAD/docs/AI_WORKFLOW.md">How AI was used</a>
-
-### AI agents
-
-<img src="assets/showcase/happyclip-studio.svg" width="100%" alt="HappyClip Studio Episode Board: each short's progress through the workflow, with its next action">
-
-**HappyClip Studio** runs a vertical-video pipeline in eight gates, from the hook to the retention read: a Claude Code plugin writes each step and stops for approval, and a Tauri, React and Rust desktop app shows every episode's progress and runs the renders.
-
-Two Claude Code skills that write a script and render the finished 9:16 video, voice-over included:
-
-<p align="center">
-<a href="https://github.com/RamaMS06/atun-skills"><img src="assets/showcase/atun-skills.svg" width="270" alt="Pak Haji and Atun: an episode rendered by the skill, two characters talking on a bridge in a 3D village"></a>
-<a href="https://github.com/RamaMS06/hi-amar-skills"><img src="assets/showcase/hi-amar-skills.svg" width="270" alt="Hi Amar: a calm stickman short rendered by the skill, about taking a rest"></a>
-</p>
-
-Also: <a href="https://github.com/RamaMS06/easy-clip">easy-clip</a>, turns a long video into captioned vertical shorts.
-
 ### Flutter
 
 Two packages on pub.dev:
@@ -67,6 +60,13 @@ Two packages on pub.dev:
 </p>
 
 Also: <a href="https://github.com/RamaMS06/find-jobs-app">Workly</a>, a job search app with Clean Architecture and Riverpod, and <a href="https://github.com/RamaMS06/wavify">wavify</a>, wave animations for Jetpack Compose.
+
+### Web · Ajaia Docs
+
+<a href="https://ajaia-app-bice.vercel.app"><img src="assets/showcase/ajaia-walkthrough.svg" width="100%" alt="Ajaia Docs walkthrough: sign in as a demo user, the documents dashboard, the editor with autosave, sharing as viewer or editor, and the read-only view"></a>
+
+A take-home assessment: a Google-Docs-style editor with sharing roles and Markdown import, built with Claude Code from a written plan: 24 requirements, 18 acceptance criteria, 69 tests. Next.js, TipTap, Drizzle, Turso.<br>
+<a href="https://ajaia-app-bice.vercel.app">Try it live</a> · <a href="https://github.com/RamaMS06/AjaiaApp">Code</a> · <a href="https://github.com/RamaMS06/AjaiaApp/blob/HEAD/docs/AI_WORKFLOW.md">How AI was used</a>
 
 ### Experience
 
@@ -82,7 +82,7 @@ Also: <a href="https://github.com/RamaMS06/find-jobs-app">Workly</a>, a job sear
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
-  <img src="assets/stack-light.svg" width="100%" alt="Most used languages across public repos, and the tech stack: Flutter, Dart, Kotlin, Jetpack Compose, Swift, Claude Code, Python, TypeScript, Next.js, Vue, Figma and design tokens.">
+  <img src="assets/stack-light.svg" width="100%" alt="Most used languages across public repos, and the tech stack: Flutter, Dart, Kotlin, Jetpack Compose, Swift, Claude Code, MCP, Python, TypeScript, Vue, React, Tauri, Rust, Figma and design tokens.">
 </picture>
 </p>
 

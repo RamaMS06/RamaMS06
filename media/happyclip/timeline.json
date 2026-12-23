@@ -1,0 +1,48 @@
+[
+ {
+  "duration": 7.741,
+  "marks": [
+   {
+    "label": "welcome",
+    "at": 0.31
+   },
+   {
+    "label": "connect",
+    "at": 3.596
+   }
+  ],
+  "file": "take-1-welcome.mp4"
+ },
+ {
+  "duration": 7.856,
+  "marks": [
+   {
+    "label": "board",
+    "at": 0.304
+   },
+   {
+    "label": "episode",
+    "at": 2.765
+   }
+  ],
+  "file": "take-2-episode.mp4"
+ },
+ {
+  "duration": 11.948,
+  "marks": [
+   {
+    "label": "new",
+    "at": 0.99
+   },
+   {
+    "label": "styles",
+    "at": 4.243
+   },
+   {
+    "label": "hotclip",
+    "at": 8.741
+   }
+  ],
+  "file": "take-3-tools.mp4"
+ }
+]
